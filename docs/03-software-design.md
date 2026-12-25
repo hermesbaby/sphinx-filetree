@@ -70,7 +70,7 @@ Conceptually, the resulting document hierarchy is equivalent to the file tree af
 | ^DD-21 | Cache-backed virtual sources with stable logical names; one combined Project adapter. | Validated direction |
 | ^DD-22 | Support a custom authored root filename directly in the source directory; reject nested roots in v0.1. | Agreed |
 | ^DD-23 | Use uv for environment, dependencies, locking, running tests, building and publishing. | Agreed |
-| ^DD-24 | Use project-specific ChronVer release tags as the version authority, with a global tag-derived counter and deterministic PEP 440 mapping; no manually maintained code version or CI-derived version authority. | Agreed |
+| ^DD-24 | Use project-specific ChronVer release tags as the version authority, with a global tag-derived counter in the format vYYYY.MM.DD.i, and derive the package version from them with setuptools-scm; no manually maintained code version or CI-derived version authority. | Agreed |
 | ^DD-25 | Publish to PyPI only from a valid release tag on main after all build and test gates succeed. | Agreed |
 
 ### 3.1 Architectural decision records
@@ -309,7 +309,7 @@ sphinx-filetree/
 ├── tests/
 │   ├── unit/
 │   └── integration/
-├── tools/chronver.py         # version mapping and release validation
+├── tools/chronver.py         # next release tag and release validation
 ├── docs/
 │   ├── conf.py               # build project docs with the extension itself
 │   └── ...                   # existing specifications and feasibility evidence
@@ -322,19 +322,19 @@ Use `uv sync --locked` in CI, `uv run pytest` for tests, `uv run sphinx-build` f
 
 ### 7.2 Versioning and publication
 
-DD-24 selects a project-specific ChronVer profile, with GitHub release tags authoritative. Tag format: `YYYY-MM-DD-i`; a real calendar date and a positive global release counter i that increases across dates, not a daily-reset counter. Assign the next counter from the preceding release tag (first tag 1), keep dates nondecreasing, and consume the number when tagging even if publication fails. The accepted version counter is independent of CI. Use the UTC calendar date when creating the release tag as the operational default. Do not use the GitHub workflow run number as version authority: it is workflow-scoped and increments for nonrelease runs if they share that workflow; the number is not known at the time the triggering tag is created. Keep GitHub run ID/number/attempt as build provenance only. See [ChronVer](https://chronver.org/) and [GitHub variables](https://docs.github.com/en/actions/reference/workflows-and-actions/variables).
+DD-24 selects a project-specific ChronVer profile, with GitHub release tags authoritative. Tag format: `vYYYY.MM.DD.i`, as in Hermesbaby; a real calendar date and a positive global release counter i that increases across dates, not a daily-reset counter. Assign the next counter from the preceding release tag (first tag 1), keep dates nondecreasing, and consume the number when tagging even if publication fails. The accepted version counter is independent of CI. Use the UTC calendar date when creating the release tag as the operational default. Do not use the GitHub workflow run number as version authority: it is workflow-scoped and increments for nonrelease runs if they share that workflow; the number is not known at the time the triggering tag is created. Keep GitHub run ID/number/attempt as build provenance only. See [ChronVer](https://chronver.org/) and [GitHub variables](https://docs.github.com/en/actions/reference/workflows-and-actions/variables).
 
-Python package metadata requires a PEP 440-compatible public version. Agreed mapping from the exact tag: `YYYY-MM-DD-i` to `YYYY.M.D.i` (numeric month/day, no leading-zero requirement). Example: tag `2026-12-25-1` publishes package version `2026.12.25.1`; next tag `2026-12-26-2` publishes `2026.12.26.2`. This is a deterministic representation of the same version, not a second sequence. Use a dynamic build backend: Hatchling reads the version from `tools/chronver.py`, which contains the tested mapping and has no dependencies. This was chosen over setuptools-scm, because the release workflow validates tags with the same code. Derive development builds from Git with a distinct nonrelease version, never publish those. Wheel and sdist metadata must agree, including sdist rebuild without .git. Do not store a manually incremented version in Python code or pyproject.toml; installed runtime version comes from distribution metadata. Git tags are immutable release identities. See [PEP 440](https://peps.python.org/pep-0440/) and [setuptools-scm configuration](https://setuptools-scm.readthedocs.io/latest/config/).
+Python package metadata requires a PEP 440-compatible public version. The tag without its `v` is one, and setuptools-scm normalizes it: tag `v2026.12.25.1` publishes package version `2026.12.25.1`; tag `v2027.01.05.2` publishes `2027.1.5.2`. No custom mapping is needed. The tag pattern is strict and unrelated tags are ignored. Untagged commits get a development version, never publish those. Wheel and sdist metadata must agree, including sdist rebuild without .git. Do not store a manually incremented version in Python code or pyproject.toml; installed runtime version comes from distribution metadata. Git tags are immutable release identities. `tools/chronver.py` checks only what setuptools-scm does not know: calendar date, counter sequence and reachability from main. An earlier baseline used the tag format `YYYY-MM-DD-i`; setuptools-scm cannot parse it without custom code, so it was replaced on 2026-12-25, before the first release. See [PEP 440](https://peps.python.org/pep-0440/) and [setuptools-scm configuration](https://setuptools-scm.readthedocs.io/latest/config/).
 
 Release flow (DD-25):
 
-1. Push a release tag matching the strict ChronVer pattern. CI validates the calendar date, counter rule, tag-to-version mapping, uniqueness/monotonic sequence and that the tagged commit is reachable from origin/main (tags themselves have no branch membership). Fetch complete required Git history/tags; fail closed if verification is unavailable.
+1. Push a release tag matching the strict ChronVer pattern. CI validates the calendar date, counter rule, uniqueness/monotonic sequence and that the tagged commit is reachable from origin/main (tags themselves have no branch membership). Fetch complete required Git history/tags; fail closed if verification is unavailable.
 2. Run the required test matrix on the exact tagged commit, including parallel and incremental tests, Linux/Windows, and actual PDF verification in a configured environment. Build docs with the extension itself.
-3. Build wheel and sdist once using uv; verify metadata exactly matches the mapped tag version; install and smoke-test both distribution types. Store the tested artifacts. Stop on any failure.
+3. Build wheel and sdist once using uv; verify metadata exactly matches the normalized tag version; install and smoke-test both distribution types. Store the tested artifacts. Stop on any failure.
 4. Only after successful build and tests, a separate publishing job downloads those same artifacts and runs `uv publish` to PyPI. Use GitHub Actions / PyPI Trusted Publishing (OIDC), with publishing permission only in the publishing job and a protected publishing environment; configure the PyPI publisher and GitHub release rules first. Do not publish from ordinary branch/PR builds.
 5. Protect release tags against rewriting. Retry a failed release for the same tag with the exact same version/artifacts when possible; never replace a published version with different content. Corrections require a new tag and counter. Record tag, commit and workflow run in release provenance.
 
-The global tag-derived counter and deterministic PEP 440 mapping are approved. GitHub run number remains provenance, never a separate version authority. See [uv GitHub Actions release guide](https://docs.astral.sh/uv/guides/integration/github/#publishing-to-pypi).
+The global tag-derived counter and the tag format are approved. GitHub run number remains provenance, never a separate version authority. See [uv GitHub Actions release guide](https://docs.astral.sh/uv/guides/integration/github/#publishing-to-pypi).
 
 ## 8. Verification strategy
 
@@ -354,7 +354,7 @@ The implementation incorporates all decisions of section 3. The following table 
 | Adapter compatibility | Verified by TST-16, TST-17 and TST-20 with Sphinx 8.1 to 9.2 on Linux. Remaining: first successful Windows run in CI. |
 | Output cleanup | A removed page may remain as a stale HTML file even after native navigation is correct. Policy: never delete output files, as Sphinx does; publish from a clean output directory. |
 | Distribution name | The name was available on 2026-12-25. The license is MIT. Remaining: configure the Trusted Publisher. |
-| Release numbering | Implemented in `tools/chronver.py`; `python tools/chronver.py next` prints the next tag with the UTC date. Remaining: the first real release run. |
+| Release numbering | Implemented with setuptools-scm and `tools/chronver.py`; `python tools/chronver.py next` prints the next tag with the UTC date. Remaining: the first real release run. |
 
 ### 9.1 Explicit technical risks
 

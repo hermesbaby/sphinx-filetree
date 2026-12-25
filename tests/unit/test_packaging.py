@@ -29,7 +29,8 @@ def test_wheel_and_sdist_metadata_agree(tmp_path):
     for tag in subprocess.run(["git", "tag"], cwd=clone, check=True, capture_output=True,
                               text=True).stdout.split():
         run("git", "tag", "--delete", tag)
-    run("git", "tag", "2026-12-25-1")
+    run("git", "tag", "v2026.12.05.1")
+    run("git", "tag", "unrelated-9.9")
     # Builds the wheel from the unpacked sdist, which has no Git metadata.
     run("uv", "build", "--quiet", "--out-dir", str(dist))
 
@@ -42,4 +43,12 @@ def test_wheel_and_sdist_metadata_agree(tmp_path):
     with tarfile.open(sdist) as archive:
         (name,) = [n for n in archive.getnames() if re.fullmatch(r"[^/]+/PKG-INFO", n)]
         sdist_metadata = email.message_from_bytes(archive.extractfile(name).read())
-    assert wheel_metadata["Version"] == sdist_metadata["Version"] == "2026.12.25.1"
+    assert wheel_metadata["Version"] == sdist_metadata["Version"] == "2026.12.5.1"
+
+    # A commit after the release has a development version.
+    (clone / "README.md").write_text("changed", encoding="utf-8")
+    identity = ("-c", "user.name=test", "-c", "user.email=test@example.org")
+    run("git", *identity, "commit", "--quiet", "--all", "--message", "next")
+    run("uv", "build", "--quiet", "--wheel", "--out-dir", str(tmp_path / "next"))
+    (wheel,) = (tmp_path / "next").glob("*.whl")
+    assert "-2026.12.5.2.dev1+g" in wheel.name

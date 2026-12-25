@@ -5,7 +5,7 @@
 ## Decision and evidence status
 
 - Agreed filesystem authority, ignored toctrees, native Sphinx rendering, virtual indexes, natural order, wrappers instead of filesystem links, recursive underscore exclusion, and noninvasive authored source handling.
-- Latest approvals: independent non-overlapping numbered subtrees using YAML/RST metadata, orphaned authored index replacement with directory/_filetree_index, and global tag-derived ChronVer counter with deterministic PEP 440 mapping. Previously approved capitalization, custom root scope, missing root error, empty directories, index conflicts and parallel reads/writes remain binding.
+- Latest approvals: independent non-overlapping numbered subtrees using YAML/RST metadata, orphaned authored index replacement with directory/_filetree_index, and release tags `vYYYY.MM.DD.i` with a global counter, from which setuptools-scm derives the version. Previously approved capitalization, custom root scope, missing root error, empty directories, index conflicts and parallel reads/writes remain binding.
 - Verified evidence: [virtual indexes](05-feasibility/01-virtual-index.md) and [underscore exclusions](05-feasibility/02-underscore-exclusions.md), including real PDF compilation and clean combined HTML check.
 - Rejected: requiring authors to create every index, generating files in the authored source tree, hard/symbolic links for shared content, HTML-only navigation, a second persisted TOC infrastructure, and a global underscore exclude_patterns contribution. The latter was empirically rejected because it omitted configured static and extra assets silently.
 - Superseded: the optional conf.py filetree_numbered setting; use document frontmatter. No serial-first release: parallel is a release requirement.
