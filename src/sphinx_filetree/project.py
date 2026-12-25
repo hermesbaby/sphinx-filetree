@@ -62,7 +62,7 @@ class FiletreeProject(ScopedProject):
         self.markups = _markups(app)
         suffix, markup = _virtual_markup(self.markups)
         self.sources = VirtualSources(
-            Path(app.doctreedir, CACHE_DIRECTORY), suffix, markup
+            Path(app.doctreedir, CACHE_DIRECTORY), suffix, markup, self.encoding
         )
         self.plan: HierarchyPlan
         #: Raw structural metadata by docname, for the consistency check.

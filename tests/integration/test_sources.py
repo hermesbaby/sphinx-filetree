@@ -206,3 +206,24 @@ def test_build_directory_inside_the_source_directory(site):
         )
         assert process.returncode == 0, process.stderr
     assert "0 added, 0 changed, 0 removed" in process.stdout
+
+
+def test_source_encoding_applies_to_virtual_sources(site):
+    """TST-07 (REQ-002, REQ-005)."""
+    site.conf('source_encoding = "latin-1"')
+    site.docs("index.md")
+    site.put("Übersicht/x.rst", ":numbered:\n\nÄnderung\n========\n".encode("latin-1"))
+    titles = {k: v.astext() for k, v in site.build(strict=False).env.titles.items()}
+    assert titles["Übersicht/index"] == "Übersicht"
+    assert titles["Übersicht/x"] == "Änderung"
+
+
+@pytest.mark.parametrize("name", ["page.md", "page.rst"])
+def test_metadata_with_bom_and_crlf(site, name):
+    """TST-15, TST-19 (REQ-012, REQ-016): files as written on Windows."""
+    text = "---\norphan: true\n---\n# P\n" if name.endswith("md") else ":orphan:\n\nP\n=\n"
+    site.docs("index.md")
+    site.put(name, ("\ufeff" + text).replace("\n", "\r\n").encode())
+    result = site.build()
+    assert result.env.found_docs == {"index", "page"}
+    assert not result.tree

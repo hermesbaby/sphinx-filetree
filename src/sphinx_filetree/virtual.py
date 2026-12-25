@@ -6,6 +6,7 @@ doctree cache, never in the authored source tree (REQ-016).
 
 from __future__ import annotations
 
+import codecs
 import os
 import re
 from collections.abc import Iterable, Mapping
@@ -33,10 +34,16 @@ def render(title: str, markup: Markup) -> str:
 class VirtualSources:
     """Provision the backing files from the main process only (REQ-017)."""
 
-    def __init__(self, cache: Path, suffix: str, markup: Markup) -> None:
+    def __init__(
+        self, cache: Path, suffix: str, markup: Markup, encoding: str = "utf-8"
+    ) -> None:
         self.cache = cache
         self.suffix = suffix
         self.markup = markup
+        # Sphinx decodes virtual sources like authored ones (REQ-002). Plain
+        # UTF-8 also satisfies its default "utf-8-sig", without adding a BOM.
+        utf8 = codecs.lookup(encoding).name.startswith("utf-8")
+        self.encoding = "utf-8" if utf8 else encoding
         self.paths: dict[str, Path] = {}
 
     def logical_path(self, docname: str) -> str:
@@ -50,7 +57,9 @@ class VirtualSources:
         """
         self.paths = {name: self.cache / self.logical_path(name) for name in indexes}
         for docname, path in self.paths.items():
-            content = render(indexes[docname].title, self.markup).encode()
+            content = render(indexes[docname].title, self.markup).encode(
+                self.encoding, errors="replace"
+            )
             if not path.is_file() or path.read_bytes() != content:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 # Atomic: builds sharing this cache never see a partial file.
