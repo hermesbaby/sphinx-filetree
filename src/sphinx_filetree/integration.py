@@ -20,6 +20,7 @@ from .project import FiletreeError, FiletreeProject
 
 if TYPE_CHECKING:
     from sphinx.application import Sphinx
+    from sphinx.config import Config
     from sphinx.environment import BuildEnvironment
 
 logger = logging.getLogger(__name__)
@@ -38,6 +39,17 @@ class IgnoredTocTree(TocTree):
 
     def run(self) -> list[nodes.Node]:
         return []
+
+
+def show_epub_navigation(app: Sphinx, config: Config) -> None:
+    """Let the EPUB navigation contain the hidden TOCs by default (REQ-009).
+
+    Sphinx would otherwise omit every authored parent's children from it. An
+    explicit ``epub_tocscope`` in conf.py or on the command line takes precedence.
+    """
+    name = "epub_tocscope"
+    if name in config and name not in config._raw_config and name not in config.overrides:
+        config[name] = "includehidden"
 
 
 def install_project(app: Sphinx) -> None:
@@ -178,6 +190,22 @@ def verify_hierarchy(app: Sphinx, env: BuildEnvironment) -> None:
             )
 
 
+def reset_section_numbers(app: Sphinx, env: BuildEnvironment) -> None:
+    """Discard section numbers cached by earlier builds (REQ-011, REQ-015).
+
+    Sphinx assigns all numbers anew in every build, but never removes them from
+    TOC entries and titles that are no longer numbered. Navigation would then
+    differ from a clean build after numbering was disabled, moved or limited.
+    """
+    if not _state(env).get("reread"):
+        return
+    for toc in env.tocs.values():
+        for reference in toc.findall(nodes.reference):
+            reference.attributes.pop("secnumber", None)
+    for title in (*env.titles.values(), *env.longtitles.values()):
+        title.attributes.pop("secnumber", None)
+
+
 def rewrite_navigation(app: Sphinx, env: BuildEnvironment) -> Iterable[str]:
     """Rewrite all pages if the global navigation changed (REQ-015).
 
@@ -208,7 +236,7 @@ def _navigation_digest(env: BuildEnvironment, docname: str) -> str:
         while node is not None:
             depth += 1
             node = node.parent
-        # Not the whole node: Sphinx stores section numbers in it later.
+        # Not the whole node, because Sphinx stores section numbers in it.
         content = "".join(str(child) for child in reference.children)
         digest.update(f"{depth} {reference.get('anchorname')!r} {content!r}\n".encode())
     digest.update(repr(env.metadata.get(docname, {}).get("tocdepth")).encode())
@@ -233,9 +261,11 @@ def _state(env: BuildEnvironment) -> dict[str, Any]:
 def register(app: Sphinx) -> None:
     """Connect all callbacks (design section 6.3)."""
     app.add_directive("toctree", IgnoredTocTree, override=True)
+    app.connect("config-inited", show_epub_navigation)
     app.connect("builder-inited", install_project, priority=INSTALL_PRIORITY)
     app.connect("env-get-outdated", mark_outdated)
     app.connect("env-before-read-docs", report_problems)
     app.connect("doctree-read", inject_toctree, priority=INJECT_PRIORITY)
     app.connect("env-updated", verify_hierarchy)
+    app.connect("env-updated", reset_section_numbers)
     app.connect("env-get-updated", rewrite_navigation)
