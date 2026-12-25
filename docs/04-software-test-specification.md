@@ -2,7 +2,7 @@
 
 **DR;TL:** Verify the software requirements using deterministic fixture projects and real Sphinx builds. Each test specifies its scenario, expected result and the requirements it verifies.
 
-Status: all test cases are automated in `tests/`. Each test function names the test cases and requirements it covers in its docstring. They pass on Linux; the Windows run in CI is pending. The feasibility experiments do not establish production acceptance.
+Status: all test cases are automated in `tests/`. Each test function names the test cases and requirements it covers in its docstring. They pass on Linux and Windows in CI. The feasibility experiments do not establish production acceptance.
 
 ## Test cases
 

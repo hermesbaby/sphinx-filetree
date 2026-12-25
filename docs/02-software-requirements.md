@@ -31,4 +31,4 @@ A separately configurable publication hierarchy, independent navigation title al
 
 ## Acceptance
 
-Production acceptance requires the full [software test specification](04-software-test-specification.md), not merely the successful spike executions. The automated tests pass on Linux, including parallel safety, version compatibility and metadata-driven incremental invalidation. Verification on Windows is set up in CI and remains open until its first successful run. Publish from a clean output directory, because output files of removed sources stay on disk.
+Production acceptance requires the full [software test specification](04-software-test-specification.md), not merely the successful spike executions. The automated tests pass on Linux and Windows in CI, including version compatibility and metadata-driven incremental invalidation, and parallel safety on Linux. Publish from a clean output directory, because output files of removed sources stay on disk.
