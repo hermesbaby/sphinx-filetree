@@ -7,6 +7,8 @@ build-backend = "hatchling.build"
 name = "sphinx-filetree"
 description = "Sphinx extension that derives the document hierarchy from the source file tree."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 authors = [{ name = "Alexander Mann-Wahrenberg" }]
 keywords = ["sphinx", "documentation", "toctree", "myst"]
