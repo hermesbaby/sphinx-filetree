@@ -1,6 +1,6 @@
 # Publication to PyPI from a valid release tag on main only (DD-25).
 #
-# Prerequisites outside this file: a LICENSE, a protected "pypi" environment, a
+# Prerequisites outside this file: a protected "pypi" environment, a
 # PyPI trusted publisher for this workflow, and a rule that protects the tags.
 name: Release
 

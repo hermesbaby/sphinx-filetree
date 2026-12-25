@@ -297,12 +297,12 @@ Keep Sphinx-version-specific mechanisms at the integration boundary. The pure hi
 
 ### 7.1 Project infrastructure and technology
 
-Use uv (DD-23) as the single development/package workflow. Python is the extension language; Sphinx is the runtime interface; MyST-Parser is a supported optional parser. Initial acceptance targets Linux and Windows; CI covers the supported Python/Sphinx/MyST version matrix of the [test specification](04-software-test-specification.md). Use pytest for unit/integration tests. Select and record the license before publishing.
+Use uv (DD-23) as the single development/package workflow. Python is the extension language; Sphinx is the runtime interface; MyST-Parser is a supported optional parser. Initial acceptance targets Linux and Windows; CI covers the supported Python/Sphinx/MyST version matrix of the [test specification](04-software-test-specification.md). Use pytest for unit/integration tests. The license is MIT.
 
 ```text
 sphinx-filetree/
 ├── README.md
-├── LICENSE                  # license selection pending
+├── LICENSE                  # MIT
 ├── pyproject.toml            # PEP 621 metadata, dynamic version, build backend
 ├── uv.lock                   # committed dependency resolution
 ├── src/sphinx_filetree/       # production package
@@ -318,7 +318,7 @@ sphinx-filetree/
     └── release.yml           # release-tag-only package publication
 ```
 
-All files above exist except LICENSE. Use `uv sync --locked` in CI, `uv run pytest` for tests, `uv run sphinx-build` for project documentation, `uv build` for wheel/sdist and `uv publish` for release artifacts. Keep the extension independent of the development tool at runtime; installed users need not use uv. Dogfood the extension with this repository's docs/, including underscore exclusion of evidence, figures, archive and listing directories. Build actual PDF in at least one CI verification environment with TinyTeX or equivalent; no PDF build toolchain needed for an ordinary Python package installation. See [uv package guide](https://docs.astral.sh/uv/guides/package/).
+Use `uv sync --locked` in CI, `uv run pytest` for tests, `uv run sphinx-build` for project documentation, `uv build` for wheel/sdist and `uv publish` for release artifacts. Keep the extension independent of the development tool at runtime; installed users need not use uv. Dogfood the extension with this repository's docs/, including underscore exclusion of evidence, figures, archive and listing directories. Build actual PDF in at least one CI verification environment with TinyTeX or equivalent; no PDF build toolchain needed for an ordinary Python package installation. See [uv package guide](https://docs.astral.sh/uv/guides/package/).
 
 ### 7.2 Versioning and publication
 
@@ -353,7 +353,7 @@ The implementation incorporates all decisions of section 3. The following table 
 | Numbering | Implemented for YAML and RST. Verified by TST-13 and TST-19. |
 | Adapter compatibility | Verified by TST-16, TST-17 and TST-20 with Sphinx 8.1 to 9.2 on Linux. Remaining: first successful Windows run in CI. |
 | Output cleanup | A removed page may remain as a stale HTML file even after native navigation is correct. Policy: never delete output files, as Sphinx does; publish from a clean output directory. |
-| Distribution name | The name was available on 2026-12-25. Remaining: select the license (the release workflow requires a LICENSE file) and configure the Trusted Publisher. |
+| Distribution name | The name was available on 2026-12-25. The license is MIT. Remaining: configure the Trusted Publisher. |
 | Release numbering | Implemented in `tools/chronver.py`; `python tools/chronver.py next` prints the next tag with the UTC date. Remaining: the first real release run. |
 
 ### 9.1 Explicit technical risks

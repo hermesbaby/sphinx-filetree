@@ -31,3 +31,7 @@ uv run sphinx-build -W docs docs/_build/html
 ```
 
 Status: implemented, not yet released.
+
+## License
+
+[MIT](LICENSE)

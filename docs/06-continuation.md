@@ -1,6 +1,6 @@
 # Continuation
 
-**DR;TL:** The extension is implemented and all test cases are automated and pass on Linux. The first Windows run in CI, the license and the PyPI setup remain before the first release.
+**DR;TL:** The extension is implemented and all test cases are automated and pass on Linux. The first Windows run in CI and the PyPI setup remain before the first release.
 
 ## Decision and evidence status
 
@@ -20,9 +20,8 @@
 ## Remaining before the first release
 
 1. Obtain the first successful CI run, in particular on Windows.
-2. Select the license and add `LICENSE`, plus the `license` field in `pyproject.toml`. The release workflow stops without the file.
-3. Configure the PyPI Trusted Publisher, the protected `pypi` environment and the tag protection rule on GitHub.
-4. Create the tag that `python tools/chronver.py next` prints on `main` and push it.
+2. Configure the PyPI Trusted Publisher, the protected `pypi` environment and the tag protection rule on GitHub.
+3. Create the tag that `python tools/chronver.py next` prints on `main` and push it.
 
 ## Provenance and synchronization coverage
 
