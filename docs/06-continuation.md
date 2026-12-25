@@ -36,7 +36,7 @@ The source conversation and its original files were consolidated directly into d
 | Doctree vs TOC tree, directive override, native derivation and hierarchy | [Design](03-software-design.md#2-terminology-and-conceptual-model), REQ-001, REQ-008, REQ-009 |
 | Virtual indexes, code, tests, TinyTeX retry, actual PDF | [Virtual experiment](05-feasibility/01-virtual-index.md) |
 | Scoped exclusion experiment, code, tests, actual PDF and adapter composition | [Underscore experiment](05-feasibility/02-underscore-exclusions.md) |
-| Final user decisions, implementation readiness and remaining risks | Requirements, design DD-11/14/17–21 and this continuation |
+| Final user decisions, implementation readiness and remaining risks | Requirements, design DD-11, DD-14, DD-17, DD-18, DD-19, DD-20, DD-21 and this continuation |
 | Verification scenarios and requirement traces | [Software test specification](04-software-test-specification.md) |
 | Repository adaptation | [Index](index.md), direct docs/ layout |
 

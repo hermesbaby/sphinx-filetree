@@ -21,6 +21,10 @@ The extension is not yet implemented. Two targeted experiments proved the centra
 
 The two paths converge at Sphinx's native TOC nodes and collectors; ordinary content parsing is unchanged.
 
+## Item identifiers
+
+All item definitions use a leading `^` immediately before the identifier. A reference uses the same identifier without the prefix. This applies to every item family, including requirements (REQ), design decisions (DD), and test specifications (TST). Define each item exactly once; write each referenced identifier in full, rather than abbreviating families or ranges.
+
 ## Repository organization
 
 All project documentation lives directly in `docs/`. Experiment code is evidence under `docs/05-feasibility/_listings/`; it is not production code. Future implementation and automated tests will live in `src/` and `tests/`. No separate notebook directory is needed.

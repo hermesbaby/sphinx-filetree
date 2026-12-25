@@ -47,27 +47,27 @@ Conceptually, the resulting document hierarchy is equivalent to the file tree af
 
 | ID | Decision | Status |
 | --- | --- | --- |
-| DD-01 | Filesystem is the exclusive source of structural membership, parentage and sibling order. | Agreed |
-| DD-02 | Disregard valid authored toctree directives, including options and entries. | Agreed |
-| DD-03 | Use native TOC nodes and native collectors; do not implement a separate builder or renderer. | Agreed direction |
-| DD-04 | Use Sphinx's source discovery, parser and include/exclude settings. | Agreed |
-| DD-05 | Existing directory index is its landing document; synthesize a landing page when absent. | Agreed |
-| DD-06 | Natural filename sorting, including optional numeric prefixes. | Agreed |
-| DD-07 | Hidden TOC in authored parent documents; visible TOC in virtual indexes. | Agreed |
-| DD-08 | Do not modify authored source files; no mandatory extension-specific configuration. | Agreed |
-| DD-09 | Recursively exclude files and directories starting with underscore from standalone discovery; preserve explicit resource use. | Agreed |
-| DD-10 | Reuse content through wrapper documents and native include; no hard/symbolic links required. | Agreed pattern |
-| DD-11 | Control numbering through document metadata (YAML frontmatter for MyST); delegate to Sphinx. | Agreed direction; root-only refinement |
-| DD-12 | Generated landing page lists immediate child document titles; delegate global navigation formatting to themes. | Proposed refinement of DD-07 |
-| DD-13 | Apply a consistent sphinx-filetree CSS class to generated TOC wrappers. | Proposed |
-| DD-14 | Interpret native orphan metadata as navigation opt-out; use YAML frontmatter for MyST. | Agreed direction; leaf-only refinement |
-| DD-15 | Invalidate affected cached parent doctrees on filesystem changes. | Agreed |
-| DD-16 | Support both MyST Markdown and reStructuredText, and target HTML, LaTeX/PDF and EPUB without markup-specific hierarchy logic. | Agreed |
-| DD-17 | Capitalize generated index titles; strip ordering prefix and humanize separators. | Agreed direction |
-| DD-18 | Missing configured root, conflicting directory indexes: fail clearly; empty branches: omit. | Agreed |
-| DD-19 | Parallel reads and writes from the beginning. | Agreed |
-| DD-20 | Use discovery-scoped underscore patterns; never append them to global config.exclude_patterns. | Validated recommendation |
-| DD-21 | Cache-backed virtual sources with stable logical names; one combined Project adapter. | Validated direction |
+| ^DD-01 | Filesystem is the exclusive source of structural membership, parentage and sibling order. | Agreed |
+| ^DD-02 | Disregard valid authored toctree directives, including options and entries. | Agreed |
+| ^DD-03 | Use native TOC nodes and native collectors; do not implement a separate builder or renderer. | Agreed direction |
+| ^DD-04 | Use Sphinx's source discovery, parser and include/exclude settings. | Agreed |
+| ^DD-05 | Existing directory index is its landing document; synthesize a landing page when absent. | Agreed |
+| ^DD-06 | Natural filename sorting, including optional numeric prefixes. | Agreed |
+| ^DD-07 | Hidden TOC in authored parent documents; visible TOC in virtual indexes. | Agreed |
+| ^DD-08 | Do not modify authored source files; no mandatory extension-specific configuration. | Agreed |
+| ^DD-09 | Recursively exclude files and directories starting with underscore from standalone discovery; preserve explicit resource use. | Agreed |
+| ^DD-10 | Reuse content through wrapper documents and native include; no hard/symbolic links required. | Agreed pattern |
+| ^DD-11 | Control numbering through document metadata (YAML frontmatter for MyST); delegate to Sphinx. | Agreed direction; root-only refinement |
+| ^DD-12 | Generated landing page lists immediate child document titles; delegate global navigation formatting to themes. | Proposed refinement of DD-07 |
+| ^DD-13 | Apply a consistent sphinx-filetree CSS class to generated TOC wrappers. | Proposed |
+| ^DD-14 | Interpret native orphan metadata as navigation opt-out; use YAML frontmatter for MyST. | Agreed direction; leaf-only refinement |
+| ^DD-15 | Invalidate affected cached parent doctrees on filesystem changes. | Agreed |
+| ^DD-16 | Support both MyST Markdown and reStructuredText, and target HTML, LaTeX/PDF and EPUB without markup-specific hierarchy logic. | Agreed |
+| ^DD-17 | Capitalize generated index titles; strip ordering prefix and humanize separators. | Agreed direction |
+| ^DD-18 | Missing configured root, conflicting directory indexes: fail clearly; empty branches: omit. | Agreed |
+| ^DD-19 | Parallel reads and writes from the beginning. | Agreed |
+| ^DD-20 | Use discovery-scoped underscore patterns; never append them to global config.exclude_patterns. | Validated recommendation |
+| ^DD-21 | Cache-backed virtual sources with stable logical names; one combined Project adapter. | Validated direction |
 
 ## 4. Public interface
 
@@ -218,7 +218,7 @@ The verification scenarios and their requirement traces are maintained in the de
 
 ## 9. Remaining implementation gates
 
-The two principal feasibility experiments passed on Linux; see [evidence](05-feasibility/index.md). The latest user decisions are incorporated in DD-11, DD-14 and DD-17–19. The following are unresolved refinements or engineering validation, not a reopening of agreed scope.
+The two principal feasibility experiments passed on Linux; see [evidence](05-feasibility/index.md). The latest user decisions are incorporated in DD-11, DD-14, DD-17, DD-18 and DD-19. The following are unresolved refinements or engineering validation, not a reopening of agreed scope.
 
 | Item | Proposed resolution / gate |
 | --- | --- |
