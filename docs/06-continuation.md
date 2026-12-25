@@ -6,7 +6,7 @@
 
 - Agreed filesystem authority, ignored toctrees, native Sphinx rendering, virtual indexes, natural order, wrappers instead of filesystem links, recursive underscore exclusion, and noninvasive authored source handling.
 - Latest approvals: YAML frontmatter numbering and orphan metadata, capitalization of virtual titles, missing root error, omission of empty directories, conflicting index errors, and parallel reads/writes from the outset.
-- Verified evidence: [virtual indexes](04-feasibility/01-virtual-index.md) and [underscore exclusions](04-feasibility/02-underscore-exclusions.md), including real PDF compilation and clean combined HTML check.
+- Verified evidence: [virtual indexes](05-feasibility/01-virtual-index.md) and [underscore exclusions](05-feasibility/02-underscore-exclusions.md), including real PDF compilation and clean combined HTML check.
 - Rejected: requiring authors to create every index, generating files in the authored source tree, hard/symbolic links for shared content, HTML-only navigation, a second persisted TOC infrastructure, and a global underscore exclude_patterns contribution. The latter was empirically rejected because it omitted configured static and extra assets silently.
 - Superseded: the optional conf.py filetree_numbered setting; use document frontmatter. No serial-first release: parallel is a release requirement.
 
@@ -17,7 +17,7 @@
 3. Build the combined source-discovery / virtual-source integration adapter. Preserve native exclusions, sources and assets; validate parser selection and metadata prepass.
 4. Implement ignored directives and native TOC injection, compatibility diagnostics, metadata-driven numbering and orphans.
 5. Implement incremental invalidation, environment cache schema, main-process planning, and parallel lifecycle; design for parallel from step 1, not as a later retrofit.
-6. Verify against the full [acceptance matrix](03-software-design.md#8-validation-and-acceptance-criteria). Test Linux and Windows, supported versions, clean/incremental and serial/parallel, HTML/EPUB/actual PDF. Check source snapshots and native TOC relationships.
+6. Verify against the full [acceptance matrix](04-software-test-specification.md). Test Linux and Windows, supported versions, clean/incremental and serial/parallel, HTML/EPUB/actual PDF. Check source snapshots and native TOC relationships.
 7. Document supported versions, native builder differences, interoperability and stale-output cleanup policy before release.
 
 ## Open refinements (not yet user-approved in detail)
@@ -31,12 +31,13 @@ The source conversation and its original files were consolidated directly into d
 | Source subject | Canonical destination |
 | --- | --- |
 | Initial motivation and author workflow; directive options, flexibility and migration | [User guide](01-user-guide.md), [design](03-software-design.md) |
-| Filesystem-level wrapper reuse, cross-platform constraints | [User guide](01-user-guide.md#8-reuse-shared-content-via-wrapper-documents), REQ-010/016 |
-| Native exclusion configuration, append/extend vs scoped discovery, explicit resource behavior | [Underscore experiment](04-feasibility/02-underscore-exclusions.md), REQ-007 |
-| Doctree vs TOC tree, directive override, native derivation and hierarchy | [Design](03-software-design.md#2-terminology-and-conceptual-model), REQ-001/008/009 |
-| Virtual indexes, code, tests, TinyTeX retry, actual PDF | [Virtual experiment](04-feasibility/01-virtual-index.md) |
-| Scoped exclusion experiment, code, tests, actual PDF and adapter composition | [Underscore experiment](04-feasibility/02-underscore-exclusions.md) |
+| Filesystem-level wrapper reuse, cross-platform constraints | [User guide](01-user-guide.md#8-reuse-shared-content-via-wrapper-documents), REQ-010, REQ-016 |
+| Native exclusion configuration, append/extend vs scoped discovery, explicit resource behavior | [Underscore experiment](05-feasibility/02-underscore-exclusions.md), REQ-007 |
+| Doctree vs TOC tree, directive override, native derivation and hierarchy | [Design](03-software-design.md#2-terminology-and-conceptual-model), REQ-001, REQ-008, REQ-009 |
+| Virtual indexes, code, tests, TinyTeX retry, actual PDF | [Virtual experiment](05-feasibility/01-virtual-index.md) |
+| Scoped exclusion experiment, code, tests, actual PDF and adapter composition | [Underscore experiment](05-feasibility/02-underscore-exclusions.md) |
 | Final user decisions, implementation readiness and remaining risks | Requirements, design DD-11/14/17–21 and this continuation |
+| Verification scenarios and requirement traces | [Software test specification](04-software-test-specification.md) |
 | Repository adaptation | [Index](index.md), direct docs/ layout |
 
 Exact prior assistant illustrations not separately available as editable source are represented by the consolidated examples, trade-off tables and a new architecture diagram. The preserved experiment results were obtained earlier in this chat; synchronization does not constitute a new execution of the spikes.

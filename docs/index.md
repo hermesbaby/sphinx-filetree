@@ -12,9 +12,10 @@ The extension is not yet implemented. Two targeted experiments proved the centra
 
 - [User guide](01-user-guide.md) — intended authoring workflow, configuration, migration, and trade-offs.
 - [Software requirements](02-software-requirements.md) — normative, testable behavior.
-- [Software design](03-software-design.md) — architecture, decisions, Sphinx integration and acceptance test plan.
-- [Technical feasibility](04-feasibility/index.md) — experiment reports, code, test runners, and actual PDFs.
-- [Continuation](05-continuation.md) — status, remaining gates, and implementation sequence.
+- [Software design](03-software-design.md) — architecture, decisions, Sphinx integration.
+- [Software test specification](04-software-test-specification.md) — planned verification scenarios and traces to requirements.
+- [Technical feasibility](05-feasibility/index.md) — experiment reports, code, test runners, and actual PDFs.
+- [Continuation](06-continuation.md) — status, remaining gates, and implementation sequence.
 
 ![Native Sphinx versus sphinx-filetree](_figures/tree-derivation.svg)
 
@@ -22,6 +23,6 @@ The two paths converge at Sphinx's native TOC nodes and collectors; ordinary con
 
 ## Repository organization
 
-All project documentation lives directly in `docs/`. Experiment code is evidence under `docs/04-feasibility/_listings/`; it is not production code. Future implementation and automated tests will live in `src/` and `tests/`. No separate notebook directory is needed.
+All project documentation lives directly in `docs/`. Experiment code is evidence under `docs/05-feasibility/_listings/`; it is not production code. Future implementation and automated tests will live in `src/` and `tests/`. No separate notebook directory is needed.
 
-This baseline was consolidated on 2026-12-25 from the design conversation and its original artifact files; see the [continuation and provenance notes](05-continuation.md).
+This baseline was consolidated on 2026-12-25 from the design conversation and its original artifact files; see the [continuation and provenance notes](06-continuation.md).

@@ -97,7 +97,7 @@ Author-provided alternative titles, external URLs, self entries, duplicate paren
 
 Start with the effective set of Sphinx-discovered documents, not an independent unrestricted filesystem scan. Respect the configured source suffixes, include/exclude precedence and discovery conventions, including sources produced by compatible extensions.
 
-Apply underscore exclusions during native Project.discover() only. The [underscore spike](04-feasibility/02-underscore-exclusions.md) disproved the original config-wide proposal: both strategies excluded the desired sources, but the global patterns silently dropped six configured static/extra assets even under -W. Do not mutate config.exclude_patterns.
+Apply underscore exclusions during native Project.discover() only. The [underscore spike](05-feasibility/02-underscore-exclusions.md) disproved the original config-wide proposal: both strategies excluded the desired sources, but the global patterns silently dropped six configured static/extra assets even under -W. Do not mutate config.exclude_patterns.
 
 ```python
 class ScopedProject(Project):
@@ -140,7 +140,7 @@ A virtual index is a full native document, with a docname (normally directory/in
 
 Prefer generating the content outside the authored source tree using a supported Sphinx integration. Provision virtual docnames before the relevant discovery/read stages and make them accessible to the parser, source path handling, cache, builders, and dependency tracking.
 
-The [virtual-index spike](04-feasibility/01-virtual-index.md) established a feasible cache-backed approach: generate a small source file under the doctree cache, register its logical docname, and adapt doc2path/path2doc. The logical relative path remains the directory/index source path; absolute path resolves to the real generated file. Choose an enabled parser suffix. Provision files before reads; keep authored sources untouched, preserve logical identity across virtual/authored transitions, and avoid touching unchanged cache files.
+The [virtual-index spike](05-feasibility/01-virtual-index.md) established a feasible cache-backed approach: generate a small source file under the doctree cache, register its logical docname, and adapt doc2path/path2doc. The logical relative path remains the directory/index source path; absolute path resolves to the real generated file. Choose an enabled parser suffix. Provision files before reads; keep authored sources untouched, preserve logical identity across virtual/authored transitions, and avoid touching unchanged cache files.
 
 Use a single adapter assigned to app.project and app.env.project at builder-inited, then call env.find_files to refresh discovery. This replaces internal objects and is not a documented adapter registration API: isolate it and test each supported version. The clean combined HTML check validates composition, not the combined incremental or parallel matrix.
 
@@ -212,37 +212,13 @@ tests/
 
 Keep Sphinx-version-specific mechanisms at the integration boundary. The pure hierarchy transformation should be testable without importing Sphinx. No database or persistent inventory required; keep only minimum state needed to detect incremental structural changes.
 
-## 8. Validation and acceptance criteria
+## 8. Verification strategy
 
-| ID | Scenario | Expected result |
-| --- | --- | --- |
-| T-01 | Flat .md or .rst project with no TOCs | One root with naturally ordered direct children. |
-| T-02 | Nested directories containing authored indexes | Indexes are parents, not duplicate children; nested hierarchy correct. |
-| T-03 | One or multiple nested missing indexes | Virtual pages behave as native documents, including links, navigation and builders; no authored-source changes. |
-| T-04 | Existing toctrees with options, nonexistent entries, URLs | Valid directives ignored; no structural effects or stale-entry warnings. |
-| T-05 | Underscore files and directories at multiple depths | No independent pages, including descendants. |
-| T-06 | Include, figure/image and literalinclude from auxiliary resources | Content renders; dependencies are tracked; no unintended standalone pages. |
-| T-07 | Existing excludes/includes, custom source suffixes | Sphinx settings honored; excluded sources not reintroduced. |
-| T-08 | Numeric sorting 1, 2, 10; mixed files/folders; tie cases | Deterministic total sibling order. |
-| T-09 | Authored parent and virtual parent with nested children | Hidden authored TOC, visible immediate titles on virtual page, global navigation accessible. |
-| T-10 | Wrapper documents including one shared fragment | Two structurally distinct documents; one maintained shared source; incremental shared edits update both. |
-| T-11 | Add, move, rename, delete documents; add/remove index | Incremental output matches clean build; removed virtual/source pages no longer in nav. Check stale output-file behavior separately. |
-| T-12 | Mixed Markdown/reStructuredText | Same hierarchy, cross-references and heading behavior. |
-| T-13 | HTML, LaTeX/PDF, EPUB; numbering off/on/depth | Correct tree, order and native output semantics. Verify actual PDF compilation when toolchain available. |
-| T-14 | Configured static, extra and template resources | Existing copying and explicit references still work after exclusion contribution. |
-| T-15 | Linux and Windows, case and path separators | Same result for a portable tree; no OS links required. |
-| T-16 | Other extension emits native TOC nodes | Authority enforced or explicit compatibility diagnostic. |
-| T-17 | Fresh and cached build with extension enabled/disabled | No stale author or generated graph state survives configuration changes. |
-| T-18 | Missing root, duplicate docnames, excluded index collisions | Clear deterministic diagnostics; no data loss or accidental source replacement. |
-| T-19 | Root YAML/RST metadata numbering and orphan metadata; add/remove metadata incrementally | Correct native numbering, orphan leaf still independently published, root/branch diagnostic (proposed), output matches clean build. |
-| T-20 | Parallel -j 4 and -j auto, clean/incremental with mixed sources and virtual identity transitions | Same graph, order, numbering and resolved output as serial; no races; native safety flags verified. |
-| T-21 | Nested empty or auxiliary-only directories, title capitalization, mixed index suffix conflicts | No empty branches; expected titles; clear diagnostic for conflicts. |
-
-Verify environment relationships directly as well as output navigation and resolved content. Use fixture projects and real Sphinx builds in integration tests. Choose a supported Sphinx/MyST version matrix after the virtual-source spike; no version range claimed yet.
+The verification scenarios and their requirement traces are maintained in the dedicated [software test specification](04-software-test-specification.md). The design does not duplicate those test definitions or trace links.
 
 ## 9. Remaining implementation gates
 
-The two principal feasibility experiments passed on Linux; see [evidence](04-feasibility/index.md). The latest user decisions are incorporated in DD-11, DD-14 and DD-17–19. The following are unresolved refinements or engineering validation, not a reopening of agreed scope.
+The two principal feasibility experiments passed on Linux; see [evidence](05-feasibility/index.md). The latest user decisions are incorporated in DD-11, DD-14 and DD-17–19. The following are unresolved refinements or engineering validation, not a reopening of agreed scope.
 
 | Item | Proposed resolution / gate |
 | --- | --- |
@@ -255,7 +231,7 @@ The two principal feasibility experiments passed on Linux; see [evidence](04-fea
 | Output cleanup | A removed page may remain as a stale HTML file even after native navigation is correct. Define publication cleanup; recommend a clean build for publication meanwhile. |
 | Distribution name | Check package availability before publishing. |
 
-Implementation order and the full readiness assessment are in [Continuation](05-continuation.md).
+Implementation order and the full readiness assessment are in [Continuation](06-continuation.md).
 
 ## 10. References
 
