@@ -19,8 +19,26 @@
 
 ## Remaining before the first release
 
-1. Configure the PyPI Trusted Publisher, the protected `pypi` environment and the tag protection rule on GitHub.
-2. Create the tag that `python tools/chronver.py next` prints on `main` and push it.
+- [ ] **PyPI:** Add a pending Trusted Publisher with these values:
+
+  | Field | Value |
+  | --- | --- |
+  | PyPI project name | `sphinx-filetree` |
+  | Owner | `basejumpa` |
+  | Repository name | `sphinx-filetree` |
+  | Workflow name | `release.yml` |
+  | Environment name | `pypi` |
+
+- [ ] **GitHub environment:** Create the environment `pypi`, preferably with a required reviewer. Its name must match the publisher on PyPI.
+- [ ] **GitHub tag protection:** Add a tag ruleset for `v*` that prevents updates and deletions.
+- [ ] **First release:** Create and push the first tag as described in the [contributor's guide](07-contributor-guide.md#7-release).
+- [ ] **Check the result:** Install the package from PyPI in a new environment and build a small project. The upload is the only step of the release workflow that has not been rehearsed.
+
+## After the first release
+
+- [ ] Replace the statements "not yet released" in `README.md`, `docs/index.md`, the [user guide](01-user-guide.md) and the [requirements](02-software-requirements.md), and give `pip install sphinx-filetree` as the installation command.
+- [ ] Remove the completed items from this page.
+- [ ] Decide on the integration into Hermesbaby.
 
 ## Provenance and synchronization coverage
 
