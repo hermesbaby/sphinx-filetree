@@ -1,7 +1,8 @@
 """Sphinx events: directive override, TOC injection and invalidation.
 
 Native collectors, resolvers and builders remain responsible for everything
-downstream of the injected nodes (DD-03, ADR-02).
+downstream of the injected nodes (DD-03, ADR-02). The hierarchy therefore needs
+no knowledge of a specific builder or markup (REQ-014, DD-16).
 """
 
 from __future__ import annotations
@@ -102,7 +103,9 @@ def report_problems(app: Sphinx, env: BuildEnvironment, docnames: list[str]) -> 
 def inject_toctree(app: Sphinx, doctree: nodes.document) -> None:
     """Make the file tree the only origin of TOC nodes (REQ-009, REQ-018).
 
-    Runs in read workers: it only reads the immutable plan (REQ-017).
+    Everything else in the document stays as parsed, including local contents,
+    links, includes and their dependencies (REQ-010). This runs in read workers
+    and only reads the immutable plan (REQ-017).
     """
     docname = app.env.docname
     plan = _project(app).plan
