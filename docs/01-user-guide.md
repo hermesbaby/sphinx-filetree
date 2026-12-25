@@ -1,9 +1,9 @@
 # sphinx-filetree — User Guide
 
-Version: 0.1 design baseline (pre-implementation)  
+Version: 0.1  
 Audience: Technical authors and documentation maintainers
 
-> This guide specifies the intended authoring experience. The extension is not yet implemented; examples describe the planned behavior, not a released package.
+> The extension is implemented but not yet released on PyPI. Install it from the repository: `pip install git+https://github.com/basejumpa/sphinx-filetree`.
 
 ## 1. Purpose
 
@@ -17,7 +17,7 @@ Ordinary Markdown (MyST) and reStructuredText content, headings, links, cross-re
 
 ## 2. Enable the extension
 
-The planned configuration is:
+Add the extension to `conf.py`:
 
 ```python
 extensions = [
@@ -27,6 +27,8 @@ extensions = [
 ```
 
 For a reStructuredText-only project, MyST is not required. Mixed-source projects use Sphinx's existing parser and source-suffix configuration.
+
+The extension supports Sphinx 8.1 to 9.x on Python 3.11 or later.
 
 No extension-specific configuration is required. Native settings such as `root_doc`, `source_suffix`, `include_patterns` and `exclude_patterns` continue to apply.
 
@@ -164,7 +166,15 @@ The full document hierarchy remains available to Sphinx. Themes may choose to di
 
 For manually curated inline navigation, use ordinary links or lists. A local table of contents for the headings inside a document remains available through the usual markup mechanisms.
 
-HTML, EPUB and LaTeX/PDF are intended targets. Actual presentation and numbering depend on the builder and theme; both feasibility experiments demonstrated native output; the integrated production implementation still requires verification.
+HTML, EPUB and LaTeX/PDF are supported targets. Actual presentation and numbering depend on the builder and theme:
+
+- **HTML:** Themes decide whether hidden TOCs appear in the sidebar. Alabaster and Furo show them by default. In themes derived from `basic` or `classic`, a template that calls `toctree()` needs `includehidden=True`.
+- **EPUB:** Sphinx omits hidden TOCs from the EPUB navigation by default. The extension therefore changes the default of `epub_tocscope` to `'includehidden'`. A value in `conf.py` or on the command line takes precedence.
+- **Directory HTML (`dirhtml`):** This builder writes both `a.md` and the landing page of `a/` to `a/index.html`. Avoid a file and a directory with the same name when using it.
+
+### 6.1 Incremental builds and publication
+
+Incremental builds update the hierarchy, numbering and navigation of all affected pages. When the navigation changes, all pages are written again, because each of them may show it. As with Sphinx in general, the output files of removed or renamed sources stay on disk, although nothing links to them. Publish from a clean output directory.
 
 ## 7. Numbering
 
@@ -183,7 +193,7 @@ numbered: true
 | `true` | Initiate numbering without a practical depth limit. |
 | Positive integer (e.g. `2`) | Number up to that depth according to Sphinx's native TOC semantics. |
 
-For reStructuredText, use the equivalent document-level field `:numbered: true` before the title. Native numbering starts at the headings of children of the numbered TOC, not at the title of the page on which it is initiated. Nested TOCs inherit numbering automatically. Disjoint subtrees may initiate independent sequences starting at 1. Do not declare numbering again underneath an already numbered ancestor: the extension warns and ignores the overlapping declaration. Omitted or false metadata never cancels inherited native numbering. Invalid numbering values produce a warning and do not initiate numbering.
+For reStructuredText, use the equivalent document-level field `:numbered: true` before the title. Native numbering starts at the headings of children of the numbered TOC, not at the title of the page on which it is initiated. Nested TOCs inherit numbering automatically. Disjoint subtrees may initiate independent sequences starting at 1. Do not declare numbering again underneath an already numbered ancestor: the extension warns and ignores the overlapping declaration. Omitted or false metadata never cancels inherited native numbering. Invalid numbering values produce a warning and do not initiate numbering. A field without a value (`:numbered:` or `numbered:`) means `true`. On a page without child documents the field has no effect.
 
 Numbering is delegated to Sphinx, not inferred from numerical filename prefixes. LaTeX/PDF may independently number sections using its own builder configuration. All authored toctree numbering options remain ignored.
 
@@ -226,7 +236,7 @@ Important limitations:
 - Included content appears once per wrapper in the publication. It is not one published page with two parents.
 - Relative images and document links in included content may require MyST's `:relative-images:` and `:relative-docs:` options.
 - Globally unique labels, domain declarations and traceability identifiers can be duplicated if declared inside reusable content. Keep canonical definitions in one place or give occurrences distinct identifiers where appropriate.
-- Changes to a shared fragment should rebuild all dependent wrappers (native dependency tracking is to be tested).
+- Changes to a shared fragment rebuild all dependent wrappers through native dependency tracking.
 
 ## 9. Authoring trade-offs and migration
 
@@ -258,9 +268,24 @@ orphan: true
 
 For reStructuredText use the native document-level field `:orphan:`. The extension interprets this metadata as an opt-out from automatic navigation while keeping the page independently buildable and linkable. This differs from underscores, which prevent independent document discovery. A native consolidated output normally does not include that page in its document tree.
 
-Omit the field for normal membership; native Sphinx's orphan warning behavior is presence-based. An orphaned directory index remains independently accessible; treat it as absent for tree planning and create a virtual landing page when navigable descendants exist. Because the authored orphan occupies the ordinary directory/index identity, the replacement uses the reserved logical docname directory/_filetree_index. For example, architecture/index is still an independently accessible orphan while architecture/_filetree_index is the navigable Architecture landing page. If there are no navigable descendants, create no replacement. A collision with an authored source at the reserved path is an error. The root must remain an eligible authored entry point; it cannot be orphaned. Changing orphan status may change the directory landing page's navigation URL; incremental builds must update all affected relationships.
+Omit the field for normal membership. An explicit `orphan: false` also means normal membership, and an invalid value is ignored with a warning; native Sphinx's orphan warning behavior is presence-based. Declare `orphan` and `numbered` at the beginning of the source file itself: the hierarchy is planned before documents are parsed, so fields that come from an included file produce a warning and have no structural effect. An orphaned directory index remains independently accessible; treat it as absent for tree planning and create a virtual landing page when navigable descendants exist. Because the authored orphan occupies the ordinary directory/index identity, the replacement uses the reserved logical docname directory/_filetree_index. For example, architecture/index is still an independently accessible orphan while architecture/_filetree_index is the navigable Architecture landing page. If there are no navigable descendants, create no replacement. A collision with an authored source at the reserved path is an error. The root must remain an eligible authored entry point; it cannot be orphaned. Changing orphan status may change the directory landing page's navigation URL; incremental builds must update all affected relationships.
 
-## 11. Further reading
+## 11. Diagnostics
+
+These conditions stop the build with a `sphinx-filetree error`:
+
+| Condition | Remedy |
+| --- | --- |
+| The root document is missing, excluded, in a subdirectory, or an orphan | Provide an eligible root document directly in the source directory. |
+| Several files claim the same document, e.g. `index.md` and `index.rst` | Keep one of them. |
+| Names differ only in case, e.g. `a.md` and `A.md` | Rename one of them; the tree is not portable to Windows. |
+| A directory needs a landing page, but an excluded `index` file exists | Include, rename or remove the file, or exclude the whole directory. |
+| A file occupies the reserved name `_filetree_index` that is needed | Rename the file. |
+| Another extension changes the hierarchy after this one | Disable that extension. |
+
+Ignored metadata produces warnings of type `filetree`, with the subtypes `metadata` and `numbering_overlap`. They can be silenced with Sphinx's `suppress_warnings`.
+
+## 12. Further reading
 
 - [Sphinx directives](https://www.sphinx-doc.org/en/master/usage/restructuredtext/directives.html)
 - [Sphinx configuration](https://www.sphinx-doc.org/en/master/usage/configuration.html)
