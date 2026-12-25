@@ -169,7 +169,7 @@ For manually curated inline navigation, use ordinary links or lists. A local tab
 HTML, EPUB and LaTeX/PDF are supported targets. Actual presentation and numbering depend on the builder and theme:
 
 - **HTML:** Themes decide whether hidden TOCs appear in the sidebar. Alabaster and Furo show them by default. In themes derived from `basic` or `classic`, a template that calls `toctree()` needs `includehidden=True`.
-- **EPUB:** Sphinx omits hidden TOCs from the EPUB navigation by default. The extension therefore changes the default of `epub_tocscope` to `'includehidden'`. A value in `conf.py` or on the command line takes precedence.
+- **EPUB:** Sphinx omits hidden TOCs from the EPUB navigation by default. The extension therefore changes the default of `epub_tocscope` to `'includehidden'`. A value in `conf.py` or on the command line takes precedence. On Windows, Sphinx 8.2 and later write backslashes into the links of the EPUB navigation, with or without this extension. Build EPUB files for publication on Linux.
 - **Directory HTML (`dirhtml`):** This builder writes both `a.md` and the landing page of `a/` to `a/index.html`. Avoid a file and a directory with the same name when using it.
 
 ### 6.1 Incremental builds and publication
