@@ -1,8 +1,33 @@
 # sphinx-filetree
 
-A planned Sphinx extension that derives the document hierarchy from the source file tree instead of authored toctree directives.
+A Sphinx extension that derives the document hierarchy from the source file tree instead of authored `toctree` directives.
 
+Create, move and rename files and directories; the native Sphinx navigation follows. Existing `toctree` directives are ignored.
+
+```python
+# conf.py
+extensions = [
+    "myst_parser",  # only for Markdown sources
+    "sphinx_filetree",
+]
+```
+
+- Files and directories sort naturally: `1-intro.md`, `2-design/`, `10-appendix.md`.
+- `index` is the landing page of its directory. A missing one is generated during the build, never in your sources.
+- Names with a leading underscore are auxiliary: not pages, but available for includes, figures and downloads.
+- `numbered: true` in the frontmatter of a landing page numbers its subtree; `orphan: true` keeps a page out of the navigation.
+
+It supports Sphinx 8.1 to 9.x and Python 3.11 or later, HTML, EPUB and LaTeX/PDF, incremental and parallel builds.
+
+- [User guide](docs/01-user-guide.md)
 - [Project documentation](docs/index.md)
-- [Technical feasibility](docs/05-feasibility/index.md)
 
-Status: design and feasibility experiments; implementation pending.
+## Development
+
+```sh
+uv sync
+uv run pytest
+uv run sphinx-build -W docs docs/_build/html
+```
+
+Status: implemented, not yet released.

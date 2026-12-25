@@ -1,17 +1,17 @@
 # sphinx-filetree — Software Design
 
-Version: 0.1 design baseline (pre-implementation)  
+Version: 0.1  
 Audience: Extension developers and maintainers
 
 ## 1. Goal and scope
 
-**DR;TL:** Use one discovery/virtual-source adapter, derive a deterministic filetree plan, and inject native TOC nodes before native collection. The feasibility experiments validate this mechanism on one Linux/Sphinx combination. Parallel-safe operation is mandatory from the first release.
+**DR;TL:** Use one discovery/virtual-source adapter, derive a deterministic filetree plan, and inject native TOC nodes before native collection. The feasibility experiments validated this mechanism, and the implementation follows it. Parallel-safe operation is mandatory from the first release.
 
 Transform the physical source-file hierarchy into Sphinx's native TOC tree, independent of author-provided toctree directives. Keep ordinary parsing, cross-reference resolution, numbering, navigation, and output generation in Sphinx.
 
 The extension is independently reusable and may later be integrated into Hermesbaby. Mandatory extension-specific configuration shall be absent. The design is intentionally builder- and markup-independent at the hierarchy-generation layer.
 
-This is a design baseline, not an implementation or compatibility certification. The user guide describes the intended public behavior.
+The user guide describes the public behavior.
 
 ## 2. Terminology and conceptual model
 
@@ -58,8 +58,8 @@ Conceptually, the resulting document hierarchy is equivalent to the file tree af
 | ^DD-09 | Recursively exclude files and directories starting with underscore from standalone discovery; preserve explicit resource use. | Agreed |
 | ^DD-10 | Reuse content through wrapper documents and native include; no hard/symbolic links required. | Agreed pattern |
 | ^DD-11 | Control numbering through document metadata (YAML frontmatter for MyST); allow independently numbered subtrees, warn and ignore overlapping declarations, and delegate to Sphinx. | Agreed |
-| ^DD-12 | Generated landing page lists immediate child document titles; delegate global navigation formatting to themes. | Proposed refinement of DD-07 |
-| ^DD-13 | Apply a consistent sphinx-filetree CSS class to generated TOC wrappers. | Proposed |
+| ^DD-12 | Generated landing page lists immediate child document titles; delegate global navigation formatting to themes. | Implemented refinement of DD-07 |
+| ^DD-13 | Apply a consistent sphinx-filetree CSS class to generated TOC wrappers. | Implemented |
 | ^DD-14 | Interpret native orphan metadata as navigation opt-out; replace an orphaned authored directory index with a reserved virtual identity when navigable descendants remain. | Agreed |
 | ^DD-15 | Invalidate affected cached parent doctrees on filesystem changes. | Agreed |
 | ^DD-16 | Support both MyST Markdown and reStructuredText, and target HTML, LaTeX/PDF and EPUB without markup-specific hierarchy logic. | Agreed |
@@ -119,19 +119,19 @@ The design decisions above record what was decided. An ADR records the context, 
 
 ## 4. Public interface
 
-Planned package name: sphinx-filetree. Python import/extension name: sphinx_filetree. Availability of the distribution name has not been checked.
+Planned package name: sphinx-filetree. Python import/extension name: sphinx_filetree. No distribution with this name existed on PyPI on 2026-12-25.
 
 Reuse Sphinx's root_doc, source_suffix, include_patterns and exclude_patterns. No separate YAML, inventory, configuration file, custom authoring directive, or mandatory extension-specific setting.
 
 **Numbering (agreed):** Native Sphinx's numbered option starts numbering the documents/headings below that TOC, not the containing document title. Nested TOCs inherit the numbering; marking them numbered again can produce duplicate-section-number warnings. An integer limits numbering depth. See [native toctree documentation](https://www.sphinx-doc.org/en/master/usage/restructuredtext/directives.html#directive-toctree) and [collector implementation](https://sources.debian.org/src/sphinx/8.2.3-11/sphinx/environment/collectors/toctree.py/).
 
-Use YAML metadata `numbered: true`, `false` (when absent no numbering is initiated), or a positive integer; the RST equivalent is a document-level field. Validate explicitly (bool is a subclass of int). Any authored navigable parent may initiate numbering on its generated TOC when not under an already numbered ancestor. Disjoint branches may initiate independent numbering sequences. A true or positive-depth declaration in a descendant of a numbering origin is overlapping even when the ancestor's depth limit is exhausted; warn and ignore that declaration. Do not assume false on a descendant cancels inherited native numbering. Compute accepted numbering origins in the main-process plan, ancestor before descendant, to avoid read-order dependence. Invalid numbering metadata produces a warning and does not initiate numbering; exact parser mechanics and builder-specific depth mapping are implementation verification tasks.
+Use YAML metadata `numbered: true`, `false` (when absent no numbering is initiated), or a positive integer; the RST equivalent is a document-level field. Validate explicitly (bool is a subclass of int). Any authored navigable parent may initiate numbering on its generated TOC when not under an already numbered ancestor. Disjoint branches may initiate independent numbering sequences. A true or positive-depth declaration in a descendant of a numbering origin is overlapping even when the ancestor's depth limit is exhausted; warn and ignore that declaration. Do not assume false on a descendant cancels inherited native numbering. Compute accepted numbering origins in the main-process plan, ancestor before descendant, to avoid read-order dependence. Invalid numbering metadata produces a warning and does not initiate numbering; builders map the depth natively. LaTeX numbers independently and ignores it.
 
 Native orphan metadata is used for navigation opt-out: MyST YAML `orphan: true` or RST `:orphan:`. Native Sphinx uses orphan only to suppress warnings about missing TOC membership ([metadata reference](https://www.sphinx-doc.org/en/master/usage/restructuredtext/field-lists.html)); our extension chooses membership. The authored source remains in the native project (omit the field for normal membership). An orphaned leaf is independently built but omitted from navigation. The root must remain an eligible authored entry point.
 
-**Orphaned landing page (agreed):** Treat the orphaned authored index as absent for hierarchy planning, while maintaining its independently accessible native document. If eligible non-orphan descendants remain, generate a virtual landing page for the directory. Ordinarily both pages would claim directory/index, so use the deterministic reserved virtual identity directory/_filetree_index, when an orphan authored index occupies directory/index. For example, architecture/index remains an orphan; architecture/_filetree_index provides the Architecture branch and parents architecture/context. If there are no navigable descendants, create no virtual page. Reject collisions with a real source at the reserved path; do not overwrite or alias the authored orphan. On metadata changes invalidate both the old and new parent/landing relations, numbering and navigation. The alternative identity changes the navigation URL when orphan status changes; document and verify this. This decision supersedes the earlier recommendation to reject all orphaned populated landing pages. Define and verify orphan false/invalid metadata semantics during implementation without changing the agreed treatment of true orphan metadata.
+**Orphaned landing page (agreed):** Treat the orphaned authored index as absent for hierarchy planning, while maintaining its independently accessible native document. If eligible non-orphan descendants remain, generate a virtual landing page for the directory. Ordinarily both pages would claim directory/index, so use the deterministic reserved virtual identity directory/_filetree_index, when an orphan authored index occupies directory/index. For example, architecture/index remains an orphan; architecture/_filetree_index provides the Architecture branch and parents architecture/context. If there are no navigable descendants, create no virtual page. Reject collisions with a real source at the reserved path; do not overwrite or alias the authored orphan. On metadata changes invalidate both the old and new parent/landing relations, numbering and navigation. The alternative identity changes the navigation URL when orphan status changes; document and verify this. This decision supersedes the earlier recommendation to reject all orphaned populated landing pages. An empty field means true. An explicit false is normal membership. Any other value is invalid: warn and treat the document as a normal member, so that it does not vanish from the navigation.
 
-Metadata must be available before planning the final hierarchy: use a lightweight parser-aware metadata prepass (investigate MyST topmatter and RST fields), not read-order-dependent env.metadata. Avoid a second full parse unless required. Include metadata changes in invalidation.
+Metadata must be available before planning the final hierarchy: use a lightweight parser-aware metadata prepass over the MyST topmatter or the leading RST field list, not read-order-dependent env.metadata. After reading, compare the declared fields with env.metadata and warn about differences, e.g. a field that comes from an include. Metadata changes take part in invalidation.
 
 Native directive-option treatment:
 
@@ -264,26 +264,29 @@ Use native Sphinx collectors, resolvers and numbering. Do not manually maintain 
 | Phase / candidate hook | Responsibility |
 | --- | --- |
 | setup | Register override and event callbacks. |
-| config-inited | Preserve native exclusion configuration; validate applicable config. |
-| builder-inited / discovery | Install combined Project adapter, refresh native discovery, collect metadata, derive plan and provision cache-backed virtual documents before reading. |
+| config-inited | Preserve native exclusion configuration; include hidden TOCs in the EPUB navigation unless epub_tocscope is set explicitly. |
+| builder-inited (after other extensions) / discovery | Install combined Project adapter, refresh native discovery, collect metadata, derive plan and provision cache-backed virtual documents before reading. |
 | env-get-outdated | Compare new hierarchy plan with prior ordered-child relationships; mark affected parents and changed virtual indexes for rereading. |
 | env-before-read-docs | Finalize immutable per-build plan before workers start; only after virtual names are valid native documents. |
 | doctree-read (early) | Remove/suppress conflicting TOC nodes, inject generated TOC. |
 | Native collection and resolution | Build graph, resolve links, numbering and output using native mechanisms. |
-| env-updated / consistency check | Validate resulting membership and relationships; persist only required invalidation state. |
+| env-updated | Validate resulting membership and relationships; reset section numbers cached by Sphinx, which it never removes from entries that are no longer numbered. |
+| env-get-updated | Rewrite all pages if the structure, titles or headings of the navigation changed; natively only parents are rewritten. Persist only required invalidation state. |
 
 Ensure newly added, moved, renamed, deleted and reclassified documents affect their previous and new parents, including virtual indexes that appear/disappear. Invalidate an existing parent even if its own source content did not change. Also account for changed numbering settings and modified include dependencies. Native Sphinx must rewrite dependent navigation pages; test clean versus incremental builds for semantic equivalence, including next/previous navigation and numbering.
 
-Parallel reading and writing are mandatory for the first release (DD-19), not a postponed enhancement. Compute complete immutable ordered plans, metadata and virtual files in the main process before read workers start. Per-document injection reads this plan only; any worker-produced persistent state must use Sphinx env-merge-info and env-purge-doc callbacks. Avoid worker writes to shared virtual files or mutating global project maps. Use native collection/merge for native TOC state. Version extension environment state; declare parallel_read_safe and parallel_write_safe only after verifying behavior. Exercise -j 1, -j 4 and -j auto for clean and incremental builds, including structural edits; compare graph, numbering, links, source snapshots and output semantic equivalence. Native Sphinx parallel execution depends on platform capabilities; Windows must build correctly even when Sphinx runs serially. The existing spikes declared both safety flags false and do not establish parallel safety.
+Parallel reading and writing are mandatory for the first release (DD-19), not a postponed enhancement. Compute complete immutable ordered plans, metadata and virtual files in the main process before read workers start. Per-document injection reads this plan only; any worker-produced persistent state must use Sphinx env-merge-info and env-purge-doc callbacks. Avoid worker writes to shared virtual files or mutating global project maps. Use native collection/merge for native TOC state. Version extension environment state; declare parallel_read_safe and parallel_write_safe only after verifying behavior. Exercise -j 1, -j 4 and -j auto for clean and incremental builds, including structural edits; compare graph, numbering, links, source snapshots and output semantic equivalence. Native Sphinx parallel execution depends on platform capabilities; Windows must build correctly even when Sphinx runs serially. The spikes declared both safety flags false; TST-20 establishes parallel safety of the implementation.
 
-## 7. Internal organization (proposed)
+## 7. Internal organization
 
 ```text
 src/sphinx_filetree/
 ├── __init__.py       # setup, event wiring, metadata
-├── discovery.py      # exclusions, eligible source identities
 ├── hierarchy.py      # pure deterministic hierarchy plan
-├── virtual.py        # virtual index provisioning adapter
+├── metadata.py       # orphan and numbering prepass
+├── discovery.py      # scoped exclusions, conflicting sources
+├── virtual.py        # backing files of virtual indexes
+├── project.py        # combined Project adapter
 └── integration.py    # directive override, node injection, invalidation
 tests/
 ├── unit/
@@ -294,7 +297,7 @@ Keep Sphinx-version-specific mechanisms at the integration boundary. The pure hi
 
 ### 7.1 Project infrastructure and technology
 
-Use uv (DD-23) as the single development/package workflow. Python is the extension language; Sphinx is the runtime interface; MyST-Parser is a supported optional parser. Initial acceptance targets Linux and Windows; establish the supported Python/Sphinx/MyST version matrix in CI, starting with the tested versions. Use pytest for unit/integration tests (implementation recommendation). Select and record the license and confirm PyPI package-name availability before publishing.
+Use uv (DD-23) as the single development/package workflow. Python is the extension language; Sphinx is the runtime interface; MyST-Parser is a supported optional parser. Initial acceptance targets Linux and Windows; CI covers the supported Python/Sphinx/MyST version matrix of the [test specification](04-software-test-specification.md). Use pytest for unit/integration tests. Select and record the license before publishing.
 
 ```text
 sphinx-filetree/
@@ -306,6 +309,7 @@ sphinx-filetree/
 ├── tests/
 │   ├── unit/
 │   └── integration/
+├── tools/chronver.py         # version mapping and release validation
 ├── docs/
 │   ├── conf.py               # build project docs with the extension itself
 │   └── ...                   # existing specifications and feasibility evidence
@@ -314,13 +318,13 @@ sphinx-filetree/
     └── release.yml           # release-tag-only package publication
 ```
 
-All files above other than existing docs/ and README are planned, not implemented. Use `uv sync --locked` in CI once the lockfile exists, `uv run pytest` for tests, `uv run sphinx-build` for project documentation, `uv build` for wheel/sdist and `uv publish` for release artifacts. Keep the extension independent of the development tool at runtime; installed users need not use uv. Dogfood the extension with this repository's docs/ as soon as the production package supports it, including underscore exclusion of evidence, figures, archive and listing directories. Build actual PDF in at least one CI verification environment with TinyTeX or equivalent; no PDF build toolchain needed for an ordinary Python package installation. See [uv package guide](https://docs.astral.sh/uv/guides/package/).
+All files above exist except LICENSE. Use `uv sync --locked` in CI, `uv run pytest` for tests, `uv run sphinx-build` for project documentation, `uv build` for wheel/sdist and `uv publish` for release artifacts. Keep the extension independent of the development tool at runtime; installed users need not use uv. Dogfood the extension with this repository's docs/, including underscore exclusion of evidence, figures, archive and listing directories. Build actual PDF in at least one CI verification environment with TinyTeX or equivalent; no PDF build toolchain needed for an ordinary Python package installation. See [uv package guide](https://docs.astral.sh/uv/guides/package/).
 
 ### 7.2 Versioning and publication
 
 DD-24 selects a project-specific ChronVer profile, with GitHub release tags authoritative. Tag format: `YYYY-MM-DD-i`; a real calendar date and a positive global release counter i that increases across dates, not a daily-reset counter. Assign the next counter from the preceding release tag (first tag 1), keep dates nondecreasing, and consume the number when tagging even if publication fails. The accepted version counter is independent of CI. Use the UTC calendar date when creating the release tag as the operational default. Do not use the GitHub workflow run number as version authority: it is workflow-scoped and increments for nonrelease runs if they share that workflow; the number is not known at the time the triggering tag is created. Keep GitHub run ID/number/attempt as build provenance only. See [ChronVer](https://chronver.org/) and [GitHub variables](https://docs.github.com/en/actions/reference/workflows-and-actions/variables).
 
-Python package metadata requires a PEP 440-compatible public version. Agreed mapping from the exact tag: `YYYY-MM-DD-i` to `YYYY.M.D.i` (numeric month/day, no leading-zero requirement). Example: tag `2026-12-25-1` publishes package version `2026.12.25.1`; next tag `2026-12-26-2` publishes `2026.12.26.2`. This is a deterministic representation of the same version, not a second sequence. Use a dynamic build backend (candidate: setuptools-scm with a tested custom tag parsing/mapping mechanism); derive development builds from Git with a distinct nonrelease version, never publish those. Wheel and sdist metadata must agree, including sdist rebuild without .git. Do not store a manually incremented version in Python code or pyproject.toml; installed runtime version comes from distribution metadata. Git tags are immutable release identities. See [PEP 440](https://peps.python.org/pep-0440/) and [setuptools-scm configuration](https://setuptools-scm.readthedocs.io/latest/config/).
+Python package metadata requires a PEP 440-compatible public version. Agreed mapping from the exact tag: `YYYY-MM-DD-i` to `YYYY.M.D.i` (numeric month/day, no leading-zero requirement). Example: tag `2026-12-25-1` publishes package version `2026.12.25.1`; next tag `2026-12-26-2` publishes `2026.12.26.2`. This is a deterministic representation of the same version, not a second sequence. Use a dynamic build backend: Hatchling reads the version from `tools/chronver.py`, which contains the tested mapping and has no dependencies. This was chosen over setuptools-scm, because the release workflow validates tags with the same code. Derive development builds from Git with a distinct nonrelease version, never publish those. Wheel and sdist metadata must agree, including sdist rebuild without .git. Do not store a manually incremented version in Python code or pyproject.toml; installed runtime version comes from distribution metadata. Git tags are immutable release identities. See [PEP 440](https://peps.python.org/pep-0440/) and [setuptools-scm configuration](https://setuptools-scm.readthedocs.io/latest/config/).
 
 Release flow (DD-25):
 
@@ -338,19 +342,19 @@ The verification scenarios and their requirement traces are maintained in the de
 
 ## 9. Remaining implementation gates
 
-The two principal feasibility experiments passed on Linux; see [evidence](05-feasibility/index.md). The latest user decisions are incorporated in DD-11, DD-14, DD-17, DD-18, DD-19 and DD-22, DD-23, DD-24 and DD-25. The following are unresolved refinements or engineering validation, not a reopening of agreed scope.
+The implementation incorporates all decisions of section 3. The following table states how each gate was resolved and what remains.
 
-| Item | Proposed resolution / gate |
+| Item | Resolution / remaining gate |
 | --- | --- |
-| Root selection | DD-22 resolves the scope: authored root filenames at source root, missing/excluded/ambiguous/nested root diagnostic. Test custom filename and ordinary root-level index behavior. |
-| Excluded index / collision | Never resurrect or overwrite; report collision with a required virtual identity. |
-| Sorting and generated titles | Adopt edge cases in section 5.2; verify total order and nonportable collision diagnostics. |
-| Orphans | Implement the agreed reserved virtual substitute and collision/root diagnostics; verify metadata parsing including false/invalid values and incremental invalidation. |
-| Numbering | Implement independent non-overlapping numbered subtrees and warning/ignore behavior; verify RST field mapping, value validation and builder differences. |
-| Adapter compatibility | Verify lifecycle and extension loading order, direct TOC injection, generated-source extensions, supported Sphinx/MyST versions and parallel builds. |
-| Output cleanup | A removed page may remain as a stale HTML file even after native navigation is correct. Define publication cleanup; recommend a clean build for publication meanwhile. |
-| Distribution name | Check package availability and select license before publishing; configure Trusted Publisher. |
-| Release numbering | Implement approved tag-derived global counter and PEP 440 mapping; exercise tag/metadata gates before publication using the UTC calendar-date convention. |
+| Root selection | DD-22 resolves the scope: authored root filenames at source root, missing/excluded/ambiguous/nested root diagnostic. Verified by TST-18. |
+| Excluded index / collision | Never resurrect or overwrite; report collision with a required virtual identity. Verified by TST-18. |
+| Sorting and generated titles | Edge cases of section 5.2 are implemented. Verified by TST-08 and TST-21. |
+| Orphans | Implemented, including false and invalid values as defined in section 4. Verified by TST-19. |
+| Numbering | Implemented for YAML and RST. Verified by TST-13 and TST-19. |
+| Adapter compatibility | Verified by TST-16, TST-17 and TST-20 with Sphinx 8.1 to 9.2 on Linux. Remaining: first successful Windows run in CI. |
+| Output cleanup | A removed page may remain as a stale HTML file even after native navigation is correct. Policy: never delete output files, as Sphinx does; publish from a clean output directory. |
+| Distribution name | The name was available on 2026-12-25. Remaining: select the license (the release workflow requires a LICENSE file) and configure the Trusted Publisher. |
+| Release numbering | Implemented in `tools/chronver.py`; `python tools/chronver.py next` prints the next tag with the UTC date. Remaining: the first real release run. |
 
 ### 9.1 Explicit technical risks
 

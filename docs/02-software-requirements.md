@@ -2,7 +2,7 @@
 
 **DR;TL:** A Sphinx project using sphinx-filetree shall publish a deterministic filesystem-derived hierarchy, while retaining native document processing, resource access and builder behavior.
 
-Status: pre-implementation baseline, 2026-12-25. Requirements are normative except where explicitly marked provisional. Design decisions (DD) are defined in the [software design](03-software-design.md). Verification scenarios and their traceability to requirements are defined in the [software test specification](04-software-test-specification.md). A leading `^` marks a requirement definition; references use the identifier without that prefix.
+Status: implemented, 2026-12-25; not yet released. Requirements are normative except where explicitly marked provisional. Design decisions (DD) are defined in the [software design](03-software-design.md). Verification scenarios and their traceability to requirements are defined in the [software test specification](04-software-test-specification.md). A leading `^` marks a requirement definition; references use the identifier without that prefix.
 
 | ID | Requirement |
 | --- | --- |
@@ -31,4 +31,4 @@ A separately configurable publication hierarchy, independent navigation title al
 
 ## Acceptance
 
-Production acceptance requires the full [software test specification](04-software-test-specification.md), not merely the successful spike executions. Parallel safety, operating-system portability, version compatibility and metadata-driven incremental invalidation remain unverified. A clean deployment build is recommended until the stale-output cleanup policy is resolved.
+Production acceptance requires the full [software test specification](04-software-test-specification.md), not merely the successful spike executions. The automated tests pass on Linux, including parallel safety, version compatibility and metadata-driven incremental invalidation. Verification on Windows is set up in CI and remains open until its first successful run. Publish from a clean output directory, because output files of removed sources stay on disk.
