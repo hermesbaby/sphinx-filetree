@@ -1,14 +1,10 @@
 """Project-specific ChronVer profile (DD-24, DD-25; design section 7.2).
 
-Git release tags ``YYYY-MM-DD-i`` are the only version authority. ``i`` is a
-global counter, starting at 1, that never resets. The exact tag maps to the
-PEP 440 version ``YYYY.M.D.i``.
-
-The module is used by the build backend (``project_version``) and as a command
-line tool by the release workflow::
+Git release tags ``vYYYY.MM.DD.i`` are the only version authority. ``i`` is a
+global counter, starting at 1, that never resets. setuptools-scm derives the
+package version from the tag; this tool checks the rules it does not know::
 
     python tools/chronver.py next                  # tag to create next
-    python tools/chronver.py version TAG           # mapped package version
     python tools/chronver.py validate TAG --main origin/main
 """
 
@@ -22,7 +18,7 @@ import sys
 from pathlib import Path
 from typing import NamedTuple
 
-TAG_PATTERN = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})-([1-9][0-9]*)")
+TAG_PATTERN = re.compile(r"v([0-9]{4})\.([0-9]{2})\.([0-9]{2})\.([1-9][0-9]*)")
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -40,7 +36,7 @@ class Release(NamedTuple):
     def parse(cls, tag: str) -> Release:
         match = TAG_PATTERN.fullmatch(tag)
         if match is None:
-            raise ChronVerError(f"{tag!r} does not match YYYY-MM-DD-i")
+            raise ChronVerError(f"{tag!r} does not match vYYYY.MM.DD.i")
         year, month, day, counter = map(int, match.groups())
         try:
             return cls(dt.date(year, month, day), counter)
@@ -49,11 +45,11 @@ class Release(NamedTuple):
 
     @property
     def tag(self) -> str:
-        return f"{self.date.isoformat()}-{self.counter}"
+        return f"v{self.date:%Y.%m.%d}.{self.counter}"
 
     @property
     def version(self) -> str:
-        """The deterministic PEP 440 representation of the same release."""
+        """The normalized version that the distributions must have."""
         date = self.date
         return f"{date.year}.{date.month}.{date.day}.{self.counter}"
 
@@ -115,46 +111,10 @@ def validate_release(tag: str, main: str, cwd: Path = ROOT) -> Release:
     return release
 
 
-def project_version(root: Path = ROOT) -> str:
-    """Return the version of the source tree at *root*.
-
-    An unmodified checkout of a release tag has the mapped release version. Any
-    other checkout has a development version, which must never be published. A
-    source distribution has no Git metadata and keeps its recorded version.
-    """
-    pkg_info = root / "PKG-INFO"
-    if pkg_info.is_file():
-        for line in pkg_info.read_text(encoding="utf-8").splitlines():
-            if line.startswith("Version: "):
-                return line.removeprefix("Version: ").strip()
-    try:
-        # A copy inside some other repository must not take over its version.
-        if Path(git("rev-parse", "--show-toplevel", cwd=root)).resolve() != root.resolve():
-            return "0.0.0.dev0"
-        commit = git("rev-parse", "--short=10", "HEAD", cwd=root)
-        dirty = bool(git("status", "--porcelain", "--untracked-files=no", cwd=root))
-        exact = releases(git("tag", "--points-at", "HEAD", cwd=root).splitlines())
-        merged = releases(git("tag", "--merged", "HEAD", cwd=root).splitlines())
-        if exact and not dirty:
-            return exact[-1].version
-        local = f"g{commit}" + (".dirty" if dirty else "")
-        if merged:
-            last = merged[-1]
-            distance = git("rev-list", "--count", f"refs/tags/{last.tag}..HEAD", cwd=root)
-            following = Release(last.date, last.counter + 1)
-            return f"{following.version}.dev{distance}+{local}"
-        distance = git("rev-list", "--count", "HEAD", cwd=root)
-        return f"0.0.0.dev{distance}+{local}"
-    except (OSError, subprocess.CalledProcessError):
-        return "0.0.0.dev0"
-
-
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.partition("\n")[0])
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("next", help="print the next release tag")
-    version = commands.add_parser("version", help="print the version of a tag")
-    version.add_argument("tag")
     validate = commands.add_parser("validate", help="validate a release tag")
     validate.add_argument("tag")
     validate.add_argument("--main", default="origin/main")
@@ -163,8 +123,6 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "next":
             today = dt.datetime.now(dt.timezone.utc).date()
             print(next_release(git("tag", "--list").splitlines(), today).tag)
-        elif args.command == "version":
-            print(Release.parse(args.tag).version)
         else:
             print(validate_release(args.tag, args.main).version)
     except ChronVerError as exc:
