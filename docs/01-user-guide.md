@@ -67,12 +67,12 @@ The example assumes that the existing documents have the corresponding top-level
 
 ### 3.1 Documents and directories
 
-- Each discovered, non-excluded source document belongs to the hierarchy.
+- Each discovered, non-excluded source document belongs to the hierarchy unless opted out using orphan metadata.
 - A directory containing published documents represents a branch.
-- An existing `index` document is the landing page for its directory. It is not a second, separate child of that directory.
+- An existing eligible `index` document is the landing page for its directory (except the source root, where the configured root document takes precedence). It is not a second, separate child of that directory.
 - If a nonempty document branch has no index document, the extension creates a virtual landing page during the build. No source file needs to be written by the author.
 - Directories with no published documents, including their descendants, do not create empty branches.
-- The configured root document is the entry point. It must exist as an eligible authored source; a missing root is an error.
+- The configured root document is the entry point. It must exist as an eligible authored source; a missing root is an error. Custom root filenames directly in the source directory (e.g. `root_doc = 'manual'`) are supported; nested root docnames (e.g. `introduction/start`) are not supported in v0.1. An existing root-level index is a normal child when a different root filename is selected.
 - Conflicting index files (such as index.md and index.rst in the same directory) are an error, not a choice made by the extension.
 
 Authors retain control over the hierarchy through filesystem operations.
@@ -87,7 +87,7 @@ The title of an authored document comes from its contents, not its filename.
 
 A virtual landing page uses a title derived from its directory name. For example, the naming convention turns `03-system-architecture/` into “System Architecture”.
 
-If a generated title is unsuitable, create an ordinary index document and give it the intended title. Remove the leading numeric ordering prefix, replace hyphens and underscores with spaces, and capitalize words. The precise tokenization is an implementation detail; authored titles are never changed.
+If a generated title is unsuitable, create an ordinary index document and give it the intended title. Remove the leading numeric ordering prefix, replace hyphens and underscores with spaces, and capitalize words. Digits integral to a word remain: `3d-reconstruction/` becomes “3d Reconstruction”; `02_building_blocks/` becomes “Building Blocks”; `api-reference/` becomes “Api Reference”. Existing capitalization is preserved (e.g. `10-API-client/` becomes “API Client”). Authored titles are never changed. See the [design edge cases](03-software-design.md#natural-ordering-and-title-edge-cases).
 
 ### 3.3 Order
 
@@ -99,7 +99,7 @@ Sibling files and directories participate in the same natural filename ordering.
 10-appendix.md
 ```
 
-The order is 1, 2, 10, not 1, 10, 2. The index document is the parent, not a sortable sibling entry. Prefixes affect ordering; they do not change authored headings.
+The order is 1, 2, 10, not 1, 10, 2. The index document is the parent, not a sortable sibling entry. Prefixes affect ordering; they do not change authored headings. Ordering is case-insensitive, with a deterministic original-name/docname tie-break, so `01-item.md` precedes `1-item.md` when their natural tokens tie. Nonportable case-only docname collisions are errors.
 
 Renaming a file to change its position can change its Sphinx document name and published URL. Relative links may need updating. Prefer stable cross-reference labels where appropriate; labels do not preserve old URLs.
 
@@ -183,7 +183,7 @@ numbered: true
 | `true` | Initiate numbering without a practical depth limit. |
 | Positive integer (e.g. `2`) | Number up to that depth according to Sphinx's native TOC semantics. |
 
-For reStructuredText, the proposed equivalent is a document-level field `:numbered: true` before the title. Root-only scope and exact validation are design refinements to be tested.
+For reStructuredText, the proposed equivalent is a document-level field `:numbered: true` before the title. Native numbering starts at the headings of children of the numbered TOC; nested TOCs inherit numbering automatically. Root-only scope versus numbering independent subtrees and exact validation remain design refinements to be confirmed.
 
 Numbering is delegated to Sphinx, not inferred from numerical filename prefixes. LaTeX/PDF may independently number sections using its own builder configuration. All authored toctree numbering options remain ignored.
 
@@ -258,7 +258,7 @@ orphan: true
 
 For reStructuredText use the native document-level field `:orphan:`. The extension interprets this metadata as an opt-out from automatic navigation while keeping the page independently buildable and linkable. This differs from underscores, which prevent independent document discovery. A native consolidated output normally does not include that page in its document tree.
 
-Omit the field for normal membership; native Sphinx's orphan warning behavior is presence-based. Proposed v0.1 policy: permit orphan leaf documents only; reject marking the root or a populated directory landing page as an orphan, rather than silently disconnecting descendants. Validate frontmatter semantics and incremental changes during implementation.
+Omit the field for normal membership; native Sphinx's orphan warning behavior is presence-based. Proposed v0.1 refinement (not yet confirmed): an orphaned directory index remains independently accessible; treat it as absent for tree planning and create a virtual landing page when navigable descendants exist. Because the authored orphan occupies the ordinary directory/index identity, the virtual page needs a distinct reserved logical docname (proposed directory/_filetree_index). The root must remain an eligible authored entry point. Validate frontmatter semantics, collisions and incremental changes during implementation.
 
 ## 11. Further reading
 

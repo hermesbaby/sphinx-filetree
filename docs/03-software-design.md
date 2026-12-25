@@ -52,7 +52,7 @@ Conceptually, the resulting document hierarchy is equivalent to the file tree af
 | ^DD-03 | Use native TOC nodes and native collectors; do not implement a separate builder or renderer. | Agreed direction |
 | ^DD-04 | Use Sphinx's source discovery, parser and include/exclude settings. | Agreed |
 | ^DD-05 | Existing directory index is its landing document; synthesize a landing page when absent. | Agreed |
-| ^DD-06 | Natural filename sorting, including optional numeric prefixes. | Agreed |
+| ^DD-06 | Natural filename sorting, including optional numeric prefixes and deterministic tie-breaks. | Agreed |
 | ^DD-07 | Hidden TOC in authored parent documents; visible TOC in virtual indexes. | Agreed |
 | ^DD-08 | Do not modify authored source files; no mandatory extension-specific configuration. | Agreed |
 | ^DD-09 | Recursively exclude files and directories starting with underscore from standalone discovery; preserve explicit resource use. | Agreed |
@@ -60,14 +60,62 @@ Conceptually, the resulting document hierarchy is equivalent to the file tree af
 | ^DD-11 | Control numbering through document metadata (YAML frontmatter for MyST); delegate to Sphinx. | Agreed direction; root-only refinement |
 | ^DD-12 | Generated landing page lists immediate child document titles; delegate global navigation formatting to themes. | Proposed refinement of DD-07 |
 | ^DD-13 | Apply a consistent sphinx-filetree CSS class to generated TOC wrappers. | Proposed |
-| ^DD-14 | Interpret native orphan metadata as navigation opt-out; use YAML frontmatter for MyST. | Agreed direction; leaf-only refinement |
+| ^DD-14 | Interpret native orphan metadata as navigation opt-out; use YAML frontmatter for MyST. | Agreed direction; orphaned landing page policy open |
 | ^DD-15 | Invalidate affected cached parent doctrees on filesystem changes. | Agreed |
 | ^DD-16 | Support both MyST Markdown and reStructuredText, and target HTML, LaTeX/PDF and EPUB without markup-specific hierarchy logic. | Agreed |
-| ^DD-17 | Capitalize generated index titles; strip ordering prefix and humanize separators. | Agreed direction |
+| ^DD-17 | Capitalize generated index titles; strip ordering prefix and humanize separators. | Agreed |
 | ^DD-18 | Missing configured root, conflicting directory indexes: fail clearly; empty branches: omit. | Agreed |
 | ^DD-19 | Parallel reads and writes from the beginning. | Agreed |
 | ^DD-20 | Use discovery-scoped underscore patterns; never append them to global config.exclude_patterns. | Validated recommendation |
 | ^DD-21 | Cache-backed virtual sources with stable logical names; one combined Project adapter. | Validated direction |
+| ^DD-22 | Support a custom authored root filename directly in the source directory; reject nested roots in v0.1. | Agreed |
+| ^DD-23 | Use uv for environment, dependencies, locking, running tests, building and publishing. | Agreed |
+| ^DD-24 | Use project-specific ChronVer release tags as the version authority; no manually maintained code version. | Agreed |
+| ^DD-25 | Publish to PyPI only from a valid release tag on main after all build and test gates succeed. | Agreed |
+
+### 3.1 Architectural decision records
+
+The design decisions above record what was decided. An ADR records the context, alternatives, rationale and consequences of an architecturally significant decision. These records elaborate existing decisions without duplicating their definitions.
+
+#### ^ADR-01 — Filesystem as the structural authority
+
+- **Context:** Technical authors currently maintain both a filesystem hierarchy and structural toctree directives.
+- **Decision:** Realize DD-01 and DD-02. Derive a single rooted, ordered tree from eligible paths and metadata.
+- **Alternatives:** Explicit authored TOCs, a second manifest, or multiple independent publication trees.
+- **Rationale:** Remove redundant structure and enable portable ordinary Git/file operations.
+- **Consequences:** No arbitrary multi-parent structural membership, independent aliases, or arbitrary child placement inside a page. Use wrappers, ordinary links and local contents for alternative views. See [user guide](01-user-guide.md).
+
+#### ^ADR-02 — Native Sphinx processing
+
+- **Context:** The filesystem hierarchy must work with normal Sphinx parsing, cross-references, numbering, navigation and consolidated builders.
+- **Decision:** Realize DD-03 and DD-16. Override authored directives; inject native TOC nodes before native collection.
+- **Alternatives:** Custom renderer or sidebar, manual modification of derived TOC graph, source-file rewriting.
+- **Rationale:** Native collectors and builders remain authoritative; preserve output semantics and avoid maintaining a parallel persisted model.
+- **Consequences:** Integration ordering and node-schema compatibility require tests. Some extensions emitting their own TOC nodes may be incompatible.
+
+#### ^ADR-03 — Scope underscore filtering to discovery
+
+- **Context:** Auxiliary sources must not become standalone pages, but assets and includes must remain usable.
+- **Decision:** Realize DD-09 and DD-20. Apply underscore patterns only at native source discovery.
+- **Alternatives:** Global exclude_patterns mutation or independent filesystem scan.
+- **Rationale:** The global approach silently omitted all six affected HTML assets in the [underscore spike](05-feasibility/02-underscore-exclusions.md); scoped discovery preserved all six.
+- **Consequences:** Preserve existing configuration and asset-copy semantics; earlier discovery can see unfiltered documents, so adapter ordering matters.
+
+#### ^ADR-04 — Cache-backed virtual documents
+
+- **Context:** Missing directory indexes must act as complete native documents without editing authored sources.
+- **Decision:** Realize DD-05 and DD-21. Create real backing files in an isolated cache with logical docnames and one combined Project adapter.
+- **Alternatives:** Require authored indexes, write generated source files into the worktree, use HTML-only groups, copy the entire source tree, or use filesystem links.
+- **Rationale:** The [virtual-index spike](05-feasibility/01-virtual-index.md) demonstrated native parsing, references, numbering, HTML, PDF, EPUB and incremental transitions. Combined clean HTML also passed.
+- **Consequences:** Project replacement is a version-sensitive integration boundary; handle physical/logical path mappings, collisions, cleanup and invalidation. An orphaned authored index colliding with a virtual identity needs a separate policy (see section 4).
+
+#### ^ADR-05 — Parallelism from the first release
+
+- **Context:** Parallel reads/writes are an initial user requirement, not an optimization to retrofit.
+- **Decision:** Realize DD-19. Build the immutable hierarchy plan and provision all backing sources before workers; use native Sphinx collection/merge plus explicit purge/merge for extension state as needed.
+- **Alternatives:** Serial-first release or mutable shared worker-generated plans.
+- **Rationale:** Avoid later redesign of state ownership and prevent races in shared sources.
+- **Consequences:** Parallel verification is a release gate. Spike flags are false; the architecture does not itself prove parallel safety.
 
 ## 4. Public interface
 
@@ -75,9 +123,15 @@ Planned package name: sphinx-filetree. Python import/extension name: sphinx_file
 
 Reuse Sphinx's root_doc, source_suffix, include_patterns and exclude_patterns. No separate YAML, inventory, configuration file, custom authoring directive, or mandatory extension-specific setting.
 
-Numbering is controlled by root document metadata: YAML `numbered: true`, `false` (default when absent), or a positive integer; proposed RST equivalent is a document field. Validate explicitly (bool is a subclass of int). Apply the value to the generated root TOC only. Confirm depth mapping and builder-specific behavior.
+**Numbering (scope decision pending):** Native Sphinx's numbered option starts numbering the documents/headings below that TOC, not the containing document title. Nested TOCs inherit the numbering; marking them numbered again can produce duplicate-section-number warnings. An integer limits numbering depth. See [native toctree documentation](https://www.sphinx-doc.org/en/master/usage/restructuredtext/directives.html#directive-toctree) and [collector implementation](https://sources.debian.org/src/sphinx/8.2.3-11/sphinx/environment/collectors/toctree.py/).
 
-Native orphan metadata is used for navigation opt-out: MyST YAML `orphan: true` or RST `:orphan:`. The source remains in the native project. Proposed refinement: allow only orphaned leaf documents, diagnose orphan root or populated landing page, and document presence-based native behavior (omit for normal membership). Metadata must be available before planning the final hierarchy: use a lightweight parser-aware metadata prepass (investigate MyST topmatter and RST field handling), not read-order-dependent env.metadata. Avoid a second full parse unless required. Include metadata changes in invalidation.
+Use YAML metadata `numbered: true`, `false` (when absent no numbering is initiated), or a positive integer; proposed RST equivalent is a document-level field. Validate explicitly (bool is a subclass of int). Root-only numbering was proposed for simplicity, not because Sphinx requires it. Alternative under consideration: let any authored parent initiate numbering on its generated TOC when not already covered by a numbered ancestor; disjoint branches can be numbered independently. Do not assume false on a descendant cancels inherited native numbering. Decide scope and overlap/invalid-value diagnostics before implementing metadata. Confirm depth mapping and builder-specific behavior.
+
+Native orphan metadata is used for navigation opt-out: MyST YAML `orphan: true` or RST `:orphan:`. Native Sphinx uses orphan only to suppress warnings about missing TOC membership ([metadata reference](https://www.sphinx-doc.org/en/master/usage/restructuredtext/field-lists.html)); our extension chooses membership. The authored source remains in the native project (omit the field for normal membership). An orphaned leaf is independently built but omitted from navigation. The root must remain an eligible authored entry point.
+
+**Orphaned landing page refinement (preferred proposal, pending confirmation):** Treat the orphaned authored index as absent for hierarchy planning, while maintaining its independently accessible native document. If eligible non-orphan descendants remain, generate a virtual landing page for the directory. Ordinarily both pages would claim directory/index, so use a deterministic alternative reserved virtual identity, proposed directory/_filetree_index, when an orphan authored index occupies directory/index. For example, architecture/index remains an orphan; architecture/_filetree_index provides the Architecture branch and parents architecture/context. If there are no navigable descendants, create no virtual page. Reject collisions with a real source at the reserved path; do not overwrite or alias the authored orphan. On metadata changes invalidate both the old and new parent/landing relations, numbering and navigation. The alternative identity changes the navigation URL when orphan status changes; document and verify this. This proposal replaces the earlier recommendation to reject all orphaned populated landing pages, but is not yet a binding choice. Define orphan false/invalid semantics before implementation.
+
+Metadata must be available before planning the final hierarchy: use a lightweight parser-aware metadata prepass (investigate MyST topmatter and RST fields), not read-order-dependent env.metadata. Avoid a second full parse unless required. Include metadata changes in invalidation.
 
 Native directive-option treatment:
 
@@ -86,7 +140,7 @@ Native directive-option treatment:
 | glob, reversed | Discard; discovery and natural sorting replace them. |
 | hidden, includehidden | Set internally as needed for authored and virtual landing pages and navigation. |
 | maxdepth, titlesonly | Preserve full structural membership; local virtual-page presentation should show immediate titles. Theme-level presentation remains native. |
-| numbered | Discard author directive option; root document metadata. |
+| numbered | Discard author directive option; use document metadata, with numbering scope pending (root-only or independent subtrees). |
 | caption, class, name | Discard authored values; optionally set stable internal CSS class. |
 
 Author-provided alternative titles, external URLs, self entries, duplicate parents and multiple structural TOC groups are ignored. Ordinary links and includes are unaffected.
@@ -116,7 +170,7 @@ Construct a small, pure, deterministic planning function independent of Sphinx i
 - Inputs: eligible docnames, metadata, configured root docname, and the directory-index convention. Preserve orphaned sources in native discovery, but omit from the navigable subset.
 - Outputs: ordered children by parent docname and virtual-index specifications.
 - Build a trie of source-relative directory components.
-- For each directory containing eligible documents recursively, use its existing index or plan a virtual index. The selected root document acts as the root, not as its own child; fail if it is missing, excluded or ambiguous. Reject conflicting index files before native discovery collapses duplicate logical names. A directory with only non-document assets or orphan leaves does not need a navigation branch.
+- For each directory containing eligible documents recursively, use its existing index or plan a virtual index. The selected root document acts as the root, not as its own child; fail if it is missing, excluded, orphaned or ambiguous. Support a root docname with no directory components, e.g. index or manual. Reject a nested root such as introduction/start with a clear diagnostic in v0.1. When manual is the root, the root-level index (if eligible and unambiguous) is an ordinary child, not a second landing page. Reject conflicting index files before native discovery collapses duplicate logical names. A directory with only non-document assets or orphan leaves does not need a navigation branch.
 - Associate other documents with their enclosing directory landing page. Associate each non-root directory landing page with its enclosing directory's landing page.
 - Sort direct children together by their filename stem or directory component, excluding the landing-page identity itself. Numerical components sort by integer value.
 - Use Sphinx docnames as identifiers; do not rewrite paths or authored titles.
@@ -132,7 +186,33 @@ Invariants for the navigable subset:
 5. Equal inputs yield equal ordered output across operating systems.
 6. No explicit directive entries influence the plan.
 
-Proposed sort tie-break: case-folded natural components, then original name (and normalized docname if needed). Separate numeric and text tokens with type tags to guarantee a total order. Case folding is not docname normalization. Detect incompatible case-only names if cross-platform portability is required; do not silently merge them.
+#### Natural ordering and title edge cases
+
+Compare a document's suffix-free filename stem or a directory's component name in a shared sibling list. Tokenize runs of ASCII digits as integer tokens and other runs as case-folded text tokens, with type tags (numbers sort before text if token types differ). Compare token sequences lexicographically, then the original component name case-sensitively, then the complete normalized logical docname. This produces a total, platform-independent order without modifying identities. Reject duplicate docnames or case-only collisions that make the tree nonportable instead of silently merging them.
+
+| Input siblings | Expected order / treatment |
+| --- | --- |
+| 1-intro.md, 10-appendix.md, 2-design/ | 1-intro.md, 2-design/, 10-appendix.md |
+| 1-item.md, 01-item.md | 01-item.md, 1-item.md (equal numeric tokens; original name breaks tie) |
+| Beta.md, alpha/ | alpha/, Beta.md |
+| a.md, a/ containing an eligible document | a.md, a/ (equal component; logical docname a precedes a/index) |
+| a.md, A.md | Diagnostic: nonportable case-only docname collision |
+| index.md in a directory with other sources | Landing page, never a sibling in its own child list |
+
+Generate virtual titles only: remove a leading ASCII numeric run followed by one or more hyphens/underscores when meaningful content remains; replace remaining hyphens/underscores with spaces, collapse whitespace and capitalize the first character of each word without lowercasing the remainder. Do not strip digits integral to words. For an empty humanized title, fall back to the original component. These exact token rules are implementation defaults reflecting the agreed simple approach; no acronym dictionary or linguistic inference.
+
+| Directory | Virtual title |
+| --- | --- |
+| 01-system-architecture/ | System Architecture |
+| 02_building_blocks/ | Building Blocks |
+| api-reference/ | Api Reference |
+| 3d-reconstruction/ | 3d Reconstruction |
+| requirements/ | Requirements |
+| 10-API-client/ | API Client |
+| 01/ | 01 |
+| 1--system__design/ | System Design |
+
+An authored title always takes precedence.
 
 ### 5.3 Virtual indexes
 
@@ -144,7 +224,7 @@ The [virtual-index spike](05-feasibility/01-virtual-index.md) established a feas
 
 Use a single adapter assigned to app.project and app.env.project at builder-inited, then call env.find_files to refresh discovery. This replaces internal objects and is not a documented adapter registration API: isolate it and test each supported version. The clean combined HTML check validates composition, not the combined incremental or parallel matrix.
 
-Generated titles: strip leading ordering prefix, replace separators with spaces and capitalize words; authored indexes always supply their own title. Never override an existing index or collide with an explicitly excluded path; report a collision instead. Missing root is an error, never a virtual root; ignore empty directories.
+Generated titles: strip leading ordering prefix, replace separators with spaces and capitalize words; authored indexes always supply their own title. Never override an existing authored index or collide with an explicitly excluded path; report a collision instead. If the proposed orphaned-index policy is approved, a distinct reserved virtual identity can coexist with an independently published orphan; see section 4. Missing root is an error, never a virtual root; ignore empty directories.
 
 ## 6. Sphinx integration
 
@@ -212,24 +292,79 @@ tests/
 
 Keep Sphinx-version-specific mechanisms at the integration boundary. The pure hierarchy transformation should be testable without importing Sphinx. No database or persistent inventory required; keep only minimum state needed to detect incremental structural changes.
 
+### 7.1 Project infrastructure and technology
+
+Use uv (DD-23) as the single development/package workflow. Python is the extension language; Sphinx is the runtime interface; MyST-Parser is a supported optional parser. Initial acceptance targets Linux and Windows; establish the supported Python/Sphinx/MyST version matrix in CI, starting with the tested versions. Use pytest for unit/integration tests (implementation recommendation). Select and record the license and confirm PyPI package-name availability before publishing.
+
+```text
+sphinx-filetree/
+├── README.md
+├── LICENSE                  # license selection pending
+├── pyproject.toml            # PEP 621 metadata, dynamic version, build backend
+├── uv.lock                   # committed dependency resolution
+├── src/sphinx_filetree/       # production package
+├── tests/
+│   ├── unit/
+│   └── integration/
+├── docs/
+│   ├── conf.py               # build project docs with the extension itself
+│   └── ...                   # existing specifications and feasibility evidence
+└── .github/workflows/
+    ├── ci.yml                # validation on PRs and main
+    └── release.yml           # release-tag-only package publication
+```
+
+All files above other than existing docs/ and README are planned, not implemented. Use `uv sync --locked` in CI once the lockfile exists, `uv run pytest` for tests, `uv run sphinx-build` for project documentation, `uv build` for wheel/sdist and `uv publish` for release artifacts. Keep the extension independent of the development tool at runtime; installed users need not use uv. Dogfood the extension with this repository's docs/ as soon as the production package supports it, including underscore exclusion of evidence, figures, archive and listing directories. Build actual PDF in at least one CI verification environment with TinyTeX or equivalent; no PDF build toolchain needed for an ordinary Python package installation. See [uv package guide](https://docs.astral.sh/uv/guides/package/).
+
+### 7.2 Versioning and publication
+
+DD-24 selects a project-specific ChronVer profile, with GitHub release tags authoritative. Tag format: `YYYY-MM-DD-i`; a real calendar date and a positive global release counter i that increases across dates, not a daily-reset counter. The recommendation is to assign the next counter from the preceding release tag (first tag 1), keep dates nondecreasing, and consume the number when tagging even if publication fails. UTC tag date is a proposed convention. Do not use the GitHub workflow run number as version authority: it is workflow-scoped and increments for nonrelease runs if they share that workflow; the number is not known at the time the triggering tag is created. Keep GitHub run ID/number/attempt as build provenance only. See [ChronVer](https://chronver.org/) and [GitHub variables](https://docs.github.com/en/actions/reference/workflows-and-actions/variables).
+
+Python package metadata requires a PEP 440-compatible public version. Recommended mapping from the exact tag: `YYYY-MM-DD-i` to `YYYY.M.D.i` (numeric month/day, no leading-zero requirement). Example: tag `2026-12-25-1` publishes package version `2026.12.25.1`; next tag `2026-12-26-2` publishes `2026.12.26.2`. This is a deterministic representation of the same version, not a second sequence. Use a dynamic build backend (candidate: setuptools-scm with a tested custom tag parsing/mapping mechanism); derive development builds from Git with a distinct nonrelease version, never publish those. Wheel and sdist metadata must agree, including sdist rebuild without .git. Do not store a manually incremented version in Python code or pyproject.toml; installed runtime version comes from distribution metadata. Git tags are immutable release identities. See [PEP 440](https://peps.python.org/pep-0440/) and [setuptools-scm configuration](https://setuptools-scm.readthedocs.io/latest/config/).
+
+Release flow (DD-25):
+
+1. Push a release tag matching the strict ChronVer pattern. CI validates the calendar date, counter rule, tag-to-version mapping, uniqueness/monotonic sequence and that the tagged commit is reachable from origin/main (tags themselves have no branch membership). Fetch complete required Git history/tags; fail closed if verification is unavailable.
+2. Run the required test matrix on the exact tagged commit, including parallel and incremental tests, Linux/Windows, and actual PDF verification in a configured environment. Build docs with the extension itself.
+3. Build wheel and sdist once using uv; verify metadata exactly matches the mapped tag version; install and smoke-test both distribution types. Store the tested artifacts. Stop on any failure.
+4. Only after successful build and tests, a separate publishing job downloads those same artifacts and runs `uv publish` to PyPI. Use GitHub Actions / PyPI Trusted Publishing (OIDC), with publishing permission only in the publishing job and a protected publishing environment; configure the PyPI publisher and GitHub release rules first. Do not publish from ordinary branch/PR builds.
+5. Protect release tags against rewriting. Retry a failed release for the same tag with the exact same version/artifacts when possible; never replace a published version with different content. Corrections require a new tag and counter. Record tag, commit and workflow run in release provenance.
+
+The build-run-number choice and exact package mapping are documented recommendations to confirm, not separate version authorities. See [uv GitHub Actions release guide](https://docs.astral.sh/uv/guides/integration/github/#publishing-to-pypi).
+
 ## 8. Verification strategy
 
 The verification scenarios and their requirement traces are maintained in the dedicated [software test specification](04-software-test-specification.md). The design does not duplicate those test definitions or trace links.
 
 ## 9. Remaining implementation gates
 
-The two principal feasibility experiments passed on Linux; see [evidence](05-feasibility/index.md). The latest user decisions are incorporated in DD-11, DD-14, DD-17, DD-18 and DD-19. The following are unresolved refinements or engineering validation, not a reopening of agreed scope.
+The two principal feasibility experiments passed on Linux; see [evidence](05-feasibility/index.md). The latest user decisions are incorporated in DD-11, DD-14, DD-17, DD-18, DD-19 and DD-22, DD-23, DD-24 and DD-25. The following are unresolved refinements or engineering validation, not a reopening of agreed scope.
 
 | Item | Proposed resolution / gate |
 | --- | --- |
-| Root selection | Reuse root_doc; missing root error. Define semantics of a nested/custom root name before fixing test cases; reject unsupported ambiguous configurations rather than disconnect documents. |
+| Root selection | DD-22 resolves the scope: authored root filenames at source root, missing/excluded/ambiguous/nested root diagnostic. Test custom filename and ordinary root-level index behavior. |
 | Excluded index / collision | Never resurrect or overwrite; report collision with a required virtual identity. |
-| Sorting and generated titles | Define total tie-break, filename stem versus full name, prefix/separator handling, title capitalization and case-only collisions. |
-| Orphans | Confirm leaf-only policy, metadata parsing (including false/invalid values), scope and incremental invalidation. |
-| Numbering | Confirm root-only scope, RST field mapping, value validation and builder differences. |
+| Sorting and generated titles | Adopt edge cases in section 5.2; verify total order and nonportable collision diagnostics. |
+| Orphans | Confirm virtual substitute for orphaned authored index, reserved identity/collision policy, metadata parsing including false/invalid values, root diagnostic and incremental invalidation. |
+| Numbering | Confirm root-only versus independent numbered subtrees, overlapping metadata policy, RST field mapping, value validation and builder differences. |
 | Adapter compatibility | Verify lifecycle and extension loading order, direct TOC injection, generated-source extensions, supported Sphinx/MyST versions and parallel builds. |
 | Output cleanup | A removed page may remain as a stale HTML file even after native navigation is correct. Define publication cleanup; recommend a clean build for publication meanwhile. |
-| Distribution name | Check package availability before publishing. |
+| Distribution name | Check package availability and select license before publishing; configure Trusted Publisher. |
+| Release numbering | Confirm tag-derived global counter versus workflow number, UTC convention and PEP 440 mapping; exercise tag/metadata gates before publication. |
+
+### 9.1 Explicit technical risks
+
+| ID | Risk and evidence | Mitigation / release gate |
+| --- | --- | --- |
+| ^RSK-01 | Virtual indexes: cache-backed native identity was demonstrated on one Sphinx version; Project replacement is not a documented adapter registration API. | Isolate adapter and source-path mapping; verify references, native navigation, generated source copies, authored/virtual transitions and collisions (TST-03, TST-11, TST-18). |
+| ^RSK-02 | Underscore discovery: global patterns silently dropped configured assets (0/6 versus 6/6 scoped). Early callbacks may see unfiltered docs. | Filter only during native discovery; keep global config intact; test explicit resources, asset copying and extension event order (TST-05, TST-06, TST-07, TST-14). |
+| ^RSK-03 | Combined adapter: only clean HTML composition was proven, not combined structural/metadata incremental operation. | Test clean/incremental semantic equivalence, source snapshots, parent invalidation and identity changes with both mechanisms active (TST-11, TST-17, TST-19). |
+| ^RSK-04 | PDF: both actual spike PDFs succeeded with TinyTeX after toolchain fixes; production consolidated output and optional styling/package warnings remain to be tested. | Actual PDF compilation and content/order/numbering check in CI, not just LaTeX emission (TST-13). |
+| ^RSK-05 | Parallel builds: spikes explicitly declare parallel_read_safe and parallel_write_safe false. Shared mutable state could cause races. | Main-process plan and backing files, proper environment lifecycle, verify -j 1, -j 4 and -j auto; both safety flags only after evidence (TST-20). |
+| ^RSK-06 | Portability: only Linux tested; Windows path separators, case, reserved filenames and native parallel capabilities differ. | Run Windows and Linux integration fixtures; portable names, collision diagnostics, no OS-level links; distinguish native serial fallback from parallel success (TST-08, TST-15, TST-20). |
+| ^RSK-07 | Version interoperability: only Sphinx 9.1.1/MyST 5.2.1 demonstrated, lifecycle and node schema can differ. Other extensions may override directives or emit TOC nodes. | Establish supported version matrix and test authority, parser and lifecycle behavior; explicit incompatible-extension diagnostics (TST-12, TST-16, TST-17). |
+| ^RSK-08 | Metadata: numbering in spike was hard-coded; orphan/frontmatter semantics and incremental changes have not been implemented. | Parser-aware metadata prepass, validate scope and values, verify absent/changed metadata and virtual/orphan transitions against clean builds (TST-19). |
+| ^RSK-09 | Stale output: removed documents can leave previously generated HTML on disk although navigation is correct. | Document clean publication build policy; determine if safe cleanup is needed without removing unrelated files (TST-11). |
 
 Implementation order and the full readiness assessment are in [Continuation](06-continuation.md).
 

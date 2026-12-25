@@ -12,7 +12,7 @@
 
 ## Next implementation sequence
 
-1. Set up packaging, supported-version policy, CI and fixtures in src/ and tests/. Preserve the experimental scripts as evidence, not as production modules.
+1. Set up uv project, packaging, lockfile, supported-version policy, CI, tag-derived ChronVer release workflow and fixtures in src/ and tests/ per [design infrastructure](03-software-design.md#71-project-infrastructure-and-technology). Preserve experimental scripts as evidence, not as production modules.
 2. Implement the pure deterministic hierarchy planner, title and sort rules, collision/root diagnostics, and metadata interface; test invariants and edge cases before connecting to Sphinx.
 3. Build the combined source-discovery / virtual-source integration adapter. Preserve native exclusions, sources and assets; validate parser selection and metadata prepass.
 4. Implement ignored directives and native TOC injection, compatibility diagnostics, metadata-driven numbering and orphans.
@@ -22,7 +22,7 @@
 
 ## Open refinements (not yet user-approved in detail)
 
-Root-only numbering and leaf-only orphan behavior are recommended defaults. Specify invalid metadata handling, custom/nested root mapping, exact title tokenization and sorting tie-break, collision handling and third-party extension policy. Establish supported versions and package-name availability. No claims of release compatibility or parallel safety are justified by the existing spikes.
+The custom-root scope and natural ordering/title edge cases are agreed and specified. Numbering scope (root-only versus independent numbered subtrees) remains open. Preferred orphan-index refinement: treat an orphaned authored landing as absent in the hierarchy, use a distinct reserved virtual identity when descendants remain; confirm identity/collision policy and metadata validation. Confirm the recommended tag-derived global release counter, UTC convention and PEP 440 mapping. Establish supported versions, license, package-name availability and third-party compatibility policy. No claims of release compatibility or parallel safety are justified by existing spikes. The design now contains five ADRs, explicit risk records, project infrastructure and release flow.
 
 ## Provenance and synchronization coverage
 
@@ -38,6 +38,7 @@ The source conversation and its original files were consolidated directly into d
 | Scoped exclusion experiment, code, tests, actual PDF and adapter composition | [Underscore experiment](05-feasibility/02-underscore-exclusions.md) |
 | Final user decisions, implementation readiness and remaining risks | Requirements, design DD-11, DD-14, DD-17, DD-18, DD-19, DD-20, DD-21 and this continuation |
 | Verification scenarios and requirement traces | [Software test specification](04-software-test-specification.md) |
+| ADR distinction, explicit risks, infrastructure, uv and ChronVer release policy | [Software design](03-software-design.md) |
 | Repository adaptation | [Index](index.md), direct docs/ layout |
 
 Exact prior assistant illustrations not separately available as editable source are represented by the consolidated examples, trade-off tables and a new architecture diagram. The preserved experiment results were obtained earlier in this chat; synchronization does not constitute a new execution of the spikes.

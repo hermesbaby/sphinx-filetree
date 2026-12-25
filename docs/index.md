@@ -12,7 +12,7 @@ The extension is not yet implemented. Two targeted experiments proved the centra
 
 - [User guide](01-user-guide.md) — intended authoring workflow, configuration, migration, and trade-offs.
 - [Software requirements](02-software-requirements.md) — normative, testable behavior.
-- [Software design](03-software-design.md) — architecture, decisions, Sphinx integration.
+- [Software design](03-software-design.md) — architecture, decisions, ADRs, Sphinx integration, risks, project infrastructure and release flow.
 - [Software test specification](04-software-test-specification.md) — planned verification scenarios and traces to requirements.
 - [Technical feasibility](05-feasibility/index.md) — experiment reports, code, test runners, and actual PDFs.
 - [Continuation](06-continuation.md) — status, remaining gates, and implementation sequence.
@@ -23,7 +23,7 @@ The two paths converge at Sphinx's native TOC nodes and collectors; ordinary con
 
 ## Item identifiers
 
-All item definitions use a leading `^` immediately before the identifier. A reference uses the same identifier without the prefix. This applies to every item family, including requirements (REQ), design decisions (DD), and test specifications (TST). Define each item exactly once; write each referenced identifier in full, rather than abbreviating families or ranges.
+All item definitions use a leading `^` immediately before the identifier. A reference uses the same identifier without the prefix. This applies to every item family, including requirements (REQ), design decisions (DD), architectural decision records (ADR), risks (RSK), and test specifications (TST). Define each item exactly once; write each referenced identifier in full, rather than abbreviating families or ranges.
 
 ## Repository organization
 

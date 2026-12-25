@@ -7,7 +7,7 @@ Status: pre-implementation baseline, 2026-12-25. Requirements are normative exce
 | ID | Requirement |
 | --- | --- |
 | ^REQ-001 | Derive the structural membership, single parent and sibling order solely from eligible source paths and documented metadata; authored toctrees shall not influence it. |
-| ^REQ-002 | Reuse native source discovery, supported source suffixes, include/exclude settings and root_doc; require no extension-specific configuration. |
+| ^REQ-002 | Reuse native source discovery, supported source suffixes, include/exclude settings and root_doc; support authored custom root filenames directly in the source directory, reject nested root docnames in v0.1, and require no extension-specific configuration. |
 | ^REQ-003 | Every navigable document except the root shall have exactly one parent, be reachable from the root, and participate in an acyclic tree. |
 | ^REQ-004 | Use the authored index as the directory's landing page. Generate a native virtual index when a populated directory has none; never write generated files into the authored source tree. No branch for an empty directory or directory with only auxiliary material. |
 | ^REQ-005 | Use authored document titles unchanged. Derive virtual titles from directory names without leading ordering prefixes, humanize separators and capitalize words. |
@@ -16,8 +16,8 @@ Status: pre-implementation baseline, 2026-12-25. Requirements are normative exce
 | ^REQ-008 | Accept valid native toctree syntax in supported parsers, but disregard all content and options, including external entries and numbering. Invalid syntax may still be diagnosed natively. |
 | ^REQ-009 | Generate native hidden TOC nodes for authored parents and visible child-title TOCs for virtual parents; preserve full global navigation and native theme control. Authored content precedes consolidated child documents. |
 | ^REQ-010 | Preserve ordinary markup, in-file headings, links, cross-references, includes, figures, images, literalincludes and downloads. Support portable wrapper files for reused content, with native include dependency tracking. |
-| ^REQ-011 | Provide numbering through YAML document frontmatter using native numbering, not numeric filename prefixes or authored TOC options. Root-only scope, equivalent RST field, and Boolean/positive-depth validation are proposed refinements. |
-| ^REQ-012 | Recognize native orphan metadata, including MyST YAML frontmatter, as opt-out from navigation while retaining independent document processing. Leaf-only scope and root/branch diagnostic are proposed refinements. |
+| ^REQ-011 | Provide numbering through YAML document frontmatter using native numbering, not numeric filename prefixes or authored TOC options. Root-only versus independent numbered subtree scope, equivalent RST field, and Boolean/positive-depth validation are proposed refinements. |
+| ^REQ-012 | Recognize native orphan metadata, including MyST YAML frontmatter, as opt-out from navigation while retaining independent document processing. Root diagnostic, virtual landing substitute for an orphaned authored index, metadata validation and alternate docname collision policy are proposed refinements. |
 | ^REQ-013 | Raise clear diagnostics for missing configured root and conflicting index files; do not overwrite or resurrect an excluded index. |
 | ^REQ-014 | Support mixed MyST Markdown and reStructuredText and native HTML, LaTeX/PDF and EPUB builders without separate structural renderer. |
 | ^REQ-015 | Rebuild affected parents and dependents after additions, moves, renames, deletions, metadata edits, and authored/virtual identity transitions; no-op builds shall avoid needless rereads. Clean and incremental builds shall yield equivalent native relationships and navigation. |
