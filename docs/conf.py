@@ -10,6 +10,7 @@ release = version = distribution_version("sphinx-filetree")
 extensions = ["myst_parser", "sphinx_filetree", "sphinxcontrib.mermaid"]
 exclude_patterns = ["_build"]
 
+myst_enable_extensions = ["tasklist"]
 myst_heading_anchors = 4
 myst_fence_as_directive = ["mermaid"]
 

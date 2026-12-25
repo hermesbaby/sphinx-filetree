@@ -16,6 +16,7 @@ The extension is implemented in `src/` and verified by the automated tests in `t
 - [Software test specification](04-software-test-specification.md) — verification scenarios and traces to requirements.
 - [Technical feasibility](05-feasibility/index.md) — experiment reports, code, test runners, and actual PDFs.
 - [Continuation](06-continuation.md) — status and remaining gates before the first release.
+- [Contributor's guide](07-contributor-guide.md) — development setup, tests, conventions and release procedure.
 
 ![Native Sphinx versus sphinx-filetree](_figures/tree-derivation.svg)
 
