@@ -204,3 +204,23 @@ def test_titles(site):
     assert titles["01-lower/index"] == "lower case title"
     if os.name != "nt":
         assert titles["c++_*notes*/index"] == "C++ *notes*"
+
+
+def test_generated_titles_are_translatable(site):
+    """TST-03 (REQ-004, REQ-014): message catalogs work as for authored pages."""
+    site.conf('language = "de"\nlocale_dirs = ["_locales"]\ngettext_compact = False')
+    site.docs("index.md", "api-notes/x.md")
+    assert (site.build("gettext").out / "api-notes/index.pot").is_file()
+    # Otherwise Sphinx itself would write the .mo file into the source tree.
+    from babel.messages.catalog import Catalog
+    from babel.messages.mofile import write_mo
+    from babel.messages.pofile import write_po
+
+    catalog = Catalog(locale="de")
+    catalog.add("Api Notes", "Hinweise")
+    folder = site.src / "_locales/de/LC_MESSAGES/api-notes"
+    folder.mkdir(parents=True)
+    for name, write in (("index.po", write_po), ("index.mo", write_mo)):
+        with (folder / name).open("wb") as file:
+            write(file, catalog)
+    assert "<h1>Hinweise" in site.build().body("api-notes/index")

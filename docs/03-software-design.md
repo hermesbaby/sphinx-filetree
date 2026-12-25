@@ -351,7 +351,7 @@ The implementation incorporates all decisions of section 3. The following table 
 | Sorting and generated titles | Edge cases of section 5.2 are implemented. Verified by TST-08 and TST-21. |
 | Orphans | Implemented, including false and invalid values as defined in section 4. Verified by TST-19. |
 | Numbering | Implemented for YAML and RST. Verified by TST-13 and TST-19. |
-| Adapter compatibility | Verified by TST-16, TST-17 and TST-20 with Sphinx 8.1 to 9.2 on Linux. Remaining: first successful Windows run in CI. |
+| Adapter compatibility | Verified by TST-16, TST-17 and TST-20 with Sphinx 8.1 to 9.2 on Linux and Windows. |
 | Output cleanup | A removed page may remain as a stale HTML file even after native navigation is correct. Policy: never delete output files, as Sphinx does; publish from a clean output directory. |
 | Distribution name | The name was available on 2026-12-25. The license is MIT. Remaining: configure the Trusted Publisher. |
 | Release numbering | Implemented with setuptools-scm and `tools/chronver.py`; `python tools/chronver.py next` prints the next tag with the UTC date. Remaining: the first real release run. |

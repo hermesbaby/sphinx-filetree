@@ -1,6 +1,6 @@
 # Continuation
 
-**DR;TL:** The extension is implemented and all test cases are automated and pass on Linux. The first Windows run in CI and the PyPI setup remain before the first release.
+**DR;TL:** The extension is implemented and all test cases are automated and pass on Linux and Windows. Only the PyPI and GitHub release setup remains before the first release.
 
 ## Decision and evidence status
 
@@ -15,13 +15,12 @@
 - The package in `src/sphinx_filetree/` realizes the requirements; code and tests refer to the item identifiers.
 - The implementation refined the design in these points: semantics of false and invalid orphan values, the EPUB navigation scope, resetting cached section numbers, and rewriting all pages when the navigation changes. See the [design](03-software-design.md#63-lifecycle-and-invalidation).
 - Two of them were defects that the feasibility experiments had not revealed: hidden TOCs were missing in the EPUB navigation, and disabled or limited numbering left old numbers in sidebars after incremental builds.
-- Verified on Linux with the version matrix of the [test specification](04-software-test-specification.md), including PDF compilation and parallel builds.
+- Verified on Linux and Windows with the version matrix of the [test specification](04-software-test-specification.md), including PDF compilation and parallel builds.
 
 ## Remaining before the first release
 
-1. Obtain the first successful CI run, in particular on Windows.
-2. Configure the PyPI Trusted Publisher, the protected `pypi` environment and the tag protection rule on GitHub.
-3. Create the tag that `python tools/chronver.py next` prints on `main` and push it.
+1. Configure the PyPI Trusted Publisher, the protected `pypi` environment and the tag protection rule on GitHub.
+2. Create the tag that `python tools/chronver.py next` prints on `main` and push it.
 
 ## Provenance and synchronization coverage
 
