@@ -30,6 +30,8 @@ uv run pytest
 uv run sphinx-build -W docs docs/_build/html
 ```
 
+See the [contributor's guide](docs/07-contributor-guide.md).
+
 Status: implemented, not yet released.
 
 ## License

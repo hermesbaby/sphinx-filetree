@@ -302,6 +302,7 @@ Use uv (DD-23) as the single development/package workflow. Python is the extensi
 ```text
 sphinx-filetree/
 ├── README.md
+├── CONTRIBUTING.md           # refers to docs/07-contributor-guide.md
 ├── LICENSE                  # MIT
 ├── pyproject.toml            # PEP 621 metadata, dynamic version, build backend
 ├── uv.lock                   # committed dependency resolution
