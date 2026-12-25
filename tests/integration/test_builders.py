@@ -70,7 +70,11 @@ def test_epub(book, declaration, numbers):
         }
         content |= {name: archive.read(name).decode(errors="replace") for name in archive.namelist()}
     # The navigation lists the complete tree in order, below hidden TOCs too.
-    entries = re.findall(r'<a href="([^"#]+)">([^<]+)</a>', content["nav.xhtml"])
+    navigation = content["nav.xhtml"]
+    if os.name == "nt":
+        # Sphinx 8.2 and later join these links with the native path separator.
+        navigation = navigation.replace("\\", "/")
+    entries = re.findall(r'<a href="([^"#]+)">([^<]+)</a>', navigation)
     assert entries == [
         ("index.xhtml", "Book"),
         ("1-intro.xhtml", "Intro"),
