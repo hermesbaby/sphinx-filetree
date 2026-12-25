@@ -1,0 +1,68 @@
+# Project metadata and tooling (DD-23, DD-24; design section 7.1).
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sphinx-filetree"
+description = "Sphinx extension that derives the document hierarchy from the source file tree."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Alexander Mann-Wahrenberg" }]
+keywords = ["sphinx", "documentation", "toctree", "myst"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: Sphinx",
+    "Framework :: Sphinx :: Extension",
+    "Intended Audience :: Developers",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Documentation :: Sphinx",
+]
+# The upper bound is deliberate: the Project adapter is a version-sensitive
+# integration boundary (ADR-04, RSK-01, RSK-07).
+dependencies = ["sphinx>=8.1,<10"]
+dynamic = ["version"]
+
+[project.optional-dependencies]
+myst = ["myst-parser>=4"]
+
+[project.urls]
+Repository = "https://github.com/basejumpa/sphinx-filetree"
+
+[dependency-groups]
+dev = ["myst-parser>=4", "pytest>=8", "furo"]
+docs = ["myst-parser>=4", "furo", "sphinxcontrib-mermaid"]
+
+[tool.uv]
+default-groups = ["dev", "docs"]
+# The version is derived from Git, so commits and tags invalidate the build cache.
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "tools/chronver.py" },
+    { git = { commit = true, tags = true } },
+]
+
+# DD-24: release tags are the only version authority; nothing is maintained here.
+[tool.hatch.version]
+source = "code"
+path = "tools/chronver.py"
+expression = "project_version()"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sphinx_filetree"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/tools", "/docs", "/README.md", "/LICENSE", "/uv.lock"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "pdf: compiles an actual PDF and needs latexmk (TST-13)",
+    "packaging: builds distributions with uv (DD-24)",
+]
