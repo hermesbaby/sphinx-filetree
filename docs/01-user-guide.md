@@ -30,7 +30,7 @@ For a reStructuredText-only project, MyST is not required. Mixed-source projects
 
 No extension-specific configuration is required. Native settings such as `root_doc`, `source_suffix`, `include_patterns` and `exclude_patterns` continue to apply.
 
-Control numbering using metadata in the root document (see section 7).
+Control numbering using metadata in the root document or an independently numbered subtree's authored landing page (see section 7).
 
 ## 3. Organize a document
 
@@ -168,7 +168,7 @@ HTML, EPUB and LaTeX/PDF are intended targets. Actual presentation and numbering
 
 ## 7. Numbering
 
-Hierarchical numbering is particularly useful in engineering specifications. Put the setting in the YAML frontmatter of the root Markdown document, not in conf.py or a toctree directive:
+Hierarchical numbering is particularly useful in engineering specifications. Put the setting in the YAML frontmatter of the root Markdown document or the authored landing page of an independently numbered subtree, not in conf.py or a toctree directive:
 
 ```markdown
 ---
@@ -183,7 +183,7 @@ numbered: true
 | `true` | Initiate numbering without a practical depth limit. |
 | Positive integer (e.g. `2`) | Number up to that depth according to Sphinx's native TOC semantics. |
 
-For reStructuredText, the proposed equivalent is a document-level field `:numbered: true` before the title. Native numbering starts at the headings of children of the numbered TOC; nested TOCs inherit numbering automatically. Root-only scope versus numbering independent subtrees and exact validation remain design refinements to be confirmed.
+For reStructuredText, use the equivalent document-level field `:numbered: true` before the title. Native numbering starts at the headings of children of the numbered TOC, not at the title of the page on which it is initiated. Nested TOCs inherit numbering automatically. Disjoint subtrees may initiate independent sequences starting at 1. Do not declare numbering again underneath an already numbered ancestor: the extension warns and ignores the overlapping declaration. Omitted or false metadata never cancels inherited native numbering. Invalid numbering values produce a warning and do not initiate numbering.
 
 Numbering is delegated to Sphinx, not inferred from numerical filename prefixes. LaTeX/PDF may independently number sections using its own builder configuration. All authored toctree numbering options remain ignored.
 
@@ -258,7 +258,7 @@ orphan: true
 
 For reStructuredText use the native document-level field `:orphan:`. The extension interprets this metadata as an opt-out from automatic navigation while keeping the page independently buildable and linkable. This differs from underscores, which prevent independent document discovery. A native consolidated output normally does not include that page in its document tree.
 
-Omit the field for normal membership; native Sphinx's orphan warning behavior is presence-based. Proposed v0.1 refinement (not yet confirmed): an orphaned directory index remains independently accessible; treat it as absent for tree planning and create a virtual landing page when navigable descendants exist. Because the authored orphan occupies the ordinary directory/index identity, the virtual page needs a distinct reserved logical docname (proposed directory/_filetree_index). The root must remain an eligible authored entry point. Validate frontmatter semantics, collisions and incremental changes during implementation.
+Omit the field for normal membership; native Sphinx's orphan warning behavior is presence-based. An orphaned directory index remains independently accessible; treat it as absent for tree planning and create a virtual landing page when navigable descendants exist. Because the authored orphan occupies the ordinary directory/index identity, the replacement uses the reserved logical docname directory/_filetree_index. For example, architecture/index is still an independently accessible orphan while architecture/_filetree_index is the navigable Architecture landing page. If there are no navigable descendants, create no replacement. A collision with an authored source at the reserved path is an error. The root must remain an eligible authored entry point; it cannot be orphaned. Changing orphan status may change the directory landing page's navigation URL; incremental builds must update all affected relationships.
 
 ## 11. Further reading
 

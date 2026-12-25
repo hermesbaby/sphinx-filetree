@@ -5,7 +5,7 @@
 ## Decision and evidence status
 
 - Agreed filesystem authority, ignored toctrees, native Sphinx rendering, virtual indexes, natural order, wrappers instead of filesystem links, recursive underscore exclusion, and noninvasive authored source handling.
-- Latest approvals: YAML frontmatter numbering and orphan metadata, capitalization of virtual titles, missing root error, omission of empty directories, conflicting index errors, and parallel reads/writes from the outset.
+- Latest approvals: independent non-overlapping numbered subtrees using YAML/RST metadata, orphaned authored index replacement with directory/_filetree_index, and global tag-derived ChronVer counter with deterministic PEP 440 mapping. Previously approved capitalization, custom root scope, missing root error, empty directories, index conflicts and parallel reads/writes remain binding.
 - Verified evidence: [virtual indexes](05-feasibility/01-virtual-index.md) and [underscore exclusions](05-feasibility/02-underscore-exclusions.md), including real PDF compilation and clean combined HTML check.
 - Rejected: requiring authors to create every index, generating files in the authored source tree, hard/symbolic links for shared content, HTML-only navigation, a second persisted TOC infrastructure, and a global underscore exclude_patterns contribution. The latter was empirically rejected because it omitted configured static and extra assets silently.
 - Superseded: the optional conf.py filetree_numbered setting; use document frontmatter. No serial-first release: parallel is a release requirement.
@@ -22,7 +22,7 @@
 
 ## Open refinements (not yet user-approved in detail)
 
-The custom-root scope and natural ordering/title edge cases are agreed and specified. Numbering scope (root-only versus independent numbered subtrees) remains open. Preferred orphan-index refinement: treat an orphaned authored landing as absent in the hierarchy, use a distinct reserved virtual identity when descendants remain; confirm identity/collision policy and metadata validation. Confirm the recommended tag-derived global release counter, UTC convention and PEP 440 mapping. Establish supported versions, license, package-name availability and third-party compatibility policy. No claims of release compatibility or parallel safety are justified by existing spikes. The design now contains five ADRs, explicit risk records, project infrastructure and release flow.
+The custom-root scope, natural ordering/title edge cases, independent non-overlapping numbered subtrees, orphaned index substitute with reserved identity, and tag-derived global ChronVer counter/PEP 440 mapping are agreed and specified. Implementation verification remains for parser validation (including invalid/false orphan values), native numbering depths, metadata invalidation, reserved-identity collisions, parallelism and package-version derivation. Use UTC as the release-tag calendar-date default. Establish supported versions, license, package-name availability and third-party compatibility policy. No claims of release compatibility or parallel safety are justified by existing spikes. The design contains five ADRs, explicit risk records, project infrastructure and release flow.
 
 ## Provenance and synchronization coverage
 

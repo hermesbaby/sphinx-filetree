@@ -28,9 +28,24 @@ A leading `^` marks a test definition. The **Verifies** column references requir
 | ^TST-16 | Other extension emits native TOC nodes | Authority enforced or explicit compatibility diagnostic. | REQ-018 |
 | ^TST-17 | Fresh and cached build with extension enabled/disabled | No stale author or generated graph state survives configuration changes. | REQ-015, REQ-018 |
 | ^TST-18 | Missing root, custom root filename manual, nested root, duplicate docnames, excluded index collisions | Custom root at source root works; ordinary root-level index child; missing/nested/ambiguous/excluded or conflicting root diagnosed; no data loss or accidental replacement. | REQ-002, REQ-013 |
-| ^TST-19 | Root YAML/RST metadata numbering and orphan metadata; add/remove metadata incrementally | Correct native numbering, orphan leaf independently published, root diagnostic and orphaned landing substitute with distinct reserved logical identity (proposed, scope pending), no disconnected children, output matches clean build. Also verify numbering scope, overlapping numbering and depth according to the final metadata policy. | REQ-011, REQ-012, REQ-015 |
+| ^TST-19 | Root and subtree YAML/RST numbering, independent branches, overlap, false and depth; orphan metadata with leaf/index/root, reserved identity collisions and incremental metadata changes | Independent numbering starts at 1 below each origin; inherited numbering retained, overlap warned and ignored, native depth honored. Orphan leaf and authored orphan index remain independently built, substitute directory/_filetree_index serves navigable descendants, no replacement without descendants, root/reserved collision diagnostic, metadata toggles match clean build. | REQ-011, REQ-012, REQ-015 |
 | ^TST-20 | Parallel -j 4 and -j auto, clean/incremental with mixed sources and virtual identity transitions | Same graph, order, numbering and resolved output as serial; no races; native safety flags verified. | REQ-017 |
 | ^TST-21 | Nested empty or auxiliary-only directories, title capitalization, mixed index suffix conflicts | No empty branches; titles match all design edge cases including digit-integral words, uppercase acronyms and repeated separators; authored titles unchanged; clear diagnostic for conflicts. | REQ-004, REQ-005, REQ-013 |
+
+### Metadata edge cases (TST-19)
+
+| Scenario | Expected result |
+| --- | --- |
+| Root initiates numbering; child also declares true or depth | Inherit root numbering; warn and ignore child declaration. |
+| Two sibling authored landing pages independently initiate numbering | Each sequence starts at 1 beneath its own landing page. |
+| Root initiates depth 2, descendant below depth limit declares new numbering | Overlap warning; no new sequence. |
+| Descendant declares false beneath numbering origin | Inherited native numbering is unchanged. |
+| Invalid numbering metadata (e.g. negative integer or nonnumeric string) | Warning; no new numbering origin. |
+| architecture/index is orphaned; architecture/context remains | The authored index remains independently built; architecture/_filetree_index is the navigable parent of architecture/context. |
+| Orphaned index with no navigable descendants | No virtual substitute and no empty branch. |
+| Authored source occupies reserved replacement identity | Clear collision diagnostic; no overwrite. |
+| Configured root marked orphan | Clear error; no virtual root. |
+| Toggle numbering/orphan metadata in a cached build | Correct numbering and old/new parent relations; semantic equivalence with clean build. |
 
 ## Verification approach
 
