@@ -6,31 +6,31 @@ Status: planned verification scenarios, not implemented automated tests. The suc
 
 ## Test cases
 
-A leading `°` marks a test definition. The **Verifies** column references requirement identifiers defined in the [software requirements](02-software-requirements.md), without their definition prefix `^`. Traceability is maintained only here, from tests to requirements.
+A leading `^` marks a test definition. The **Verifies** column references requirement identifiers defined in the [software requirements](02-software-requirements.md), without their definition prefix `^`. Traceability is maintained only here, from tests to requirements.
 
 | ID | Scenario | Expected result | Verifies |
 | --- | --- | --- | --- |
-| °T-01 | Flat .md or .rst project with no TOCs | One root with naturally ordered direct children. | REQ-001, REQ-003 |
-| °T-02 | Nested directories containing authored indexes | Indexes are parents, not duplicate children; nested hierarchy correct. | REQ-001, REQ-003, REQ-004 |
-| °T-03 | One or multiple nested missing indexes | Virtual pages behave as native documents, including links, navigation and builders; no authored-source changes. | REQ-003, REQ-004, REQ-005, REQ-014, REQ-016 |
-| °T-04 | Existing toctrees with options, nonexistent entries, URLs | Valid directives ignored; no structural effects or stale-entry warnings. | REQ-001, REQ-008 |
-| °T-05 | Underscore files and directories at multiple depths | No independent pages, including descendants. | REQ-007 |
-| °T-06 | Include, figure/image and literalinclude from auxiliary resources | Content renders; dependencies are tracked; no unintended standalone pages. | REQ-007, REQ-010 |
-| °T-07 | Existing excludes/includes, custom source suffixes | Sphinx settings honored; excluded sources not reintroduced. | REQ-002, REQ-007 |
-| °T-08 | Numeric sorting 1, 2, 10; mixed files/folders; tie cases | Deterministic total sibling order. | REQ-001, REQ-006 |
-| °T-09 | Authored parent and virtual parent with nested children | Hidden authored TOC, visible immediate titles on virtual page, global navigation accessible. | REQ-009 |
-| °T-10 | Wrapper documents including one shared fragment | Two structurally distinct documents; one maintained shared source; incremental shared edits update both. | REQ-010, REQ-015 |
-| °T-11 | Add, move, rename, delete documents; add/remove index | Incremental output matches clean build; removed virtual/source pages no longer in nav. Check stale output-file behavior separately. | REQ-015 |
-| °T-12 | Mixed Markdown/reStructuredText | Same hierarchy, cross-references and heading behavior. | REQ-002, REQ-008, REQ-010, REQ-014 |
-| °T-13 | HTML, LaTeX/PDF, EPUB; numbering off/on/depth | Correct tree, order and native output semantics. Verify actual PDF compilation when toolchain available. | REQ-009, REQ-011, REQ-014 |
-| °T-14 | Configured static, extra and template resources | Existing copying and explicit references still work after exclusion contribution. | REQ-007 |
-| °T-15 | Linux and Windows, case and path separators | Same result for a portable tree; no OS links required. | REQ-006, REQ-016 |
-| °T-16 | Other extension emits native TOC nodes | Authority enforced or explicit compatibility diagnostic. | REQ-018 |
-| °T-17 | Fresh and cached build with extension enabled/disabled | No stale author or generated graph state survives configuration changes. | REQ-015, REQ-018 |
-| °T-18 | Missing root, duplicate docnames, excluded index collisions | Clear deterministic diagnostics; no data loss or accidental source replacement. | REQ-002, REQ-013 |
-| °T-19 | Root YAML/RST metadata numbering and orphan metadata; add/remove metadata incrementally | Correct native numbering, orphan leaf still independently published, root/branch diagnostic (proposed), output matches clean build. | REQ-011, REQ-012, REQ-015 |
-| °T-20 | Parallel -j 4 and -j auto, clean/incremental with mixed sources and virtual identity transitions | Same graph, order, numbering and resolved output as serial; no races; native safety flags verified. | REQ-017 |
-| °T-21 | Nested empty or auxiliary-only directories, title capitalization, mixed index suffix conflicts | No empty branches; expected titles; clear diagnostic for conflicts. | REQ-004, REQ-005, REQ-013 |
+| ^T-01 | Flat .md or .rst project with no TOCs | One root with naturally ordered direct children. | REQ-001, REQ-003 |
+| ^T-02 | Nested directories containing authored indexes | Indexes are parents, not duplicate children; nested hierarchy correct. | REQ-001, REQ-003, REQ-004 |
+| ^T-03 | One or multiple nested missing indexes | Virtual pages behave as native documents, including links, navigation and builders; no authored-source changes. | REQ-003, REQ-004, REQ-005, REQ-014, REQ-016 |
+| ^T-04 | Existing toctrees with options, nonexistent entries, URLs | Valid directives ignored; no structural effects or stale-entry warnings. | REQ-001, REQ-008 |
+| ^T-05 | Underscore files and directories at multiple depths | No independent pages, including descendants. | REQ-007 |
+| ^T-06 | Include, figure/image and literalinclude from auxiliary resources | Content renders; dependencies are tracked; no unintended standalone pages. | REQ-007, REQ-010 |
+| ^T-07 | Existing excludes/includes, custom source suffixes | Sphinx settings honored; excluded sources not reintroduced. | REQ-002, REQ-007 |
+| ^T-08 | Numeric sorting 1, 2, 10; mixed files/folders; tie cases | Deterministic total sibling order. | REQ-001, REQ-006 |
+| ^T-09 | Authored parent and virtual parent with nested children | Hidden authored TOC, visible immediate titles on virtual page, global navigation accessible. | REQ-009 |
+| ^T-10 | Wrapper documents including one shared fragment | Two structurally distinct documents; one maintained shared source; incremental shared edits update both. | REQ-010, REQ-015 |
+| ^T-11 | Add, move, rename, delete documents; add/remove index | Incremental output matches clean build; removed virtual/source pages no longer in nav. Check stale output-file behavior separately. | REQ-015 |
+| ^T-12 | Mixed Markdown/reStructuredText | Same hierarchy, cross-references and heading behavior. | REQ-002, REQ-008, REQ-010, REQ-014 |
+| ^T-13 | HTML, LaTeX/PDF, EPUB; numbering off/on/depth | Correct tree, order and native output semantics. Verify actual PDF compilation when toolchain available. | REQ-009, REQ-011, REQ-014 |
+| ^T-14 | Configured static, extra and template resources | Existing copying and explicit references still work after exclusion contribution. | REQ-007 |
+| ^T-15 | Linux and Windows, case and path separators | Same result for a portable tree; no OS links required. | REQ-006, REQ-016 |
+| ^T-16 | Other extension emits native TOC nodes | Authority enforced or explicit compatibility diagnostic. | REQ-018 |
+| ^T-17 | Fresh and cached build with extension enabled/disabled | No stale author or generated graph state survives configuration changes. | REQ-015, REQ-018 |
+| ^T-18 | Missing root, duplicate docnames, excluded index collisions | Clear deterministic diagnostics; no data loss or accidental source replacement. | REQ-002, REQ-013 |
+| ^T-19 | Root YAML/RST metadata numbering and orphan metadata; add/remove metadata incrementally | Correct native numbering, orphan leaf still independently published, root/branch diagnostic (proposed), output matches clean build. | REQ-011, REQ-012, REQ-015 |
+| ^T-20 | Parallel -j 4 and -j auto, clean/incremental with mixed sources and virtual identity transitions | Same graph, order, numbering and resolved output as serial; no races; native safety flags verified. | REQ-017 |
+| ^T-21 | Nested empty or auxiliary-only directories, title capitalization, mixed index suffix conflicts | No empty branches; expected titles; clear diagnostic for conflicts. | REQ-004, REQ-005, REQ-013 |
 
 ## Verification approach
 
