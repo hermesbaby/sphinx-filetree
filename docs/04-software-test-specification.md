@@ -49,7 +49,7 @@ A leading `^` marks a test definition. The **Verifies** column references requir
 
 ## Verification approach
 
-Verify environment relationships directly as well as output navigation and resolved content. Use fixture projects and real Sphinx builds in integration tests. The CI workflow runs all tests on Linux and Windows with this version matrix:
+Verify environment relationships directly as well as output navigation and resolved content. Use fixture projects and real Sphinx builds in integration tests. When the implementation scope is selected, CI runs the unit/integration and packaging tests on Linux and Windows with this version matrix (traceability is checked once in a separate locked Linux job):
 
 | Python | Sphinx | MyST-Parser |
 | --- | --- | --- |
@@ -59,7 +59,11 @@ Verify environment relationships directly as well as output navigation and resol
 | 3.12 | 9.1 | 5.2 |
 | 3.13 | 9.2 | 5.2 |
 
-Run the tests with `uv run pytest`. The PDF test needs `latexmk`, `pdflatex` and `pdftotext`; without them it is skipped, unless `FILETREE_REQUIRE_PDF` is set as in CI. Sphinx reads serially on Windows, so the parallel tests run on Linux only.
+Run all tests locally with `uv run pytest`. CI runs the traceability test in its own job and excludes it from repeated implementation jobs. The actual PDF check remains mandatory in the locked implementation job. Documentation is built independently with warnings treated as errors.
+
+The [selective CI policy](03-software-design.md#73-selective-continuous-integration) determines which scopes must run on a pull request or push to main. `tests/unit/test_ci_scope.py` verifies path classification, mixed changes, renames, deletions, empty diffs and conservative fallback for unavailable or non-ancestor baselines. Every release and manual full run must execute every scope. The required `CI result` check must fail on failed detection, a failed/cancelled selected job or an unexpected skip.
+
+The PDF test needs `latexmk`, `pdflatex` and `pdftotext`; without them it is skipped, unless `FILETREE_REQUIRE_PDF` is set as in CI. Sphinx reads serially on Windows, so the parallel tests run on Linux only.
 
 See the [technical feasibility experiments](05-feasibility/index.md) for existing evidence and the [software design](03-software-design.md) for architectural context. The automated tests are under `tests/unit/` and `tests/integration/`.
 
