@@ -15,3 +15,6 @@ myst_heading_anchors = 4
 myst_fence_as_directive = ["mermaid"]
 
 html_theme = "furo"
+
+html_logo = "_static/logo.svg"
+html_favicon = "_static/favicon.ico"
