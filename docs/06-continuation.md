@@ -30,7 +30,7 @@
   | Environment name | `pypi` |
 
 - [ ] **GitHub environment:** Create the environment `pypi`, preferably with a required reviewer. Its name must match the publisher on PyPI.
-- [ ] **GitHub branch protection:** Add a branch ruleset for `main` that requires a pull request and passing CI checks, and blocks force pushes and deletion. Require no approvals while there is only one maintainer, because GitHub does not accept the approval of the author. Allow only merge commits as the merge method.
+- [ ] **GitHub branch protection:** Add a branch ruleset for `main` that requires a pull request and the passing aggregate check `CI result` (not the individual conditional jobs), and blocks force pushes and deletion. Require no approvals while there is only one maintainer, because GitHub does not accept the approval of the author. Allow only merge commits as the merge method.
 - [ ] **GitHub tag protection:** Add a tag ruleset for `v*` that prevents updates and deletions.
 - [ ] **First release:** Create and push the first tag as described in the [contributor's guide](07-contributor-guide.md#7-release).
 - [ ] **Check the result:** Install the package from PyPI in a new environment and build a small project. The upload is the only step of the release workflow that has not been rehearsed.
