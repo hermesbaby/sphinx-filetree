@@ -72,6 +72,7 @@ Conceptually, the resulting document hierarchy is equivalent to the file tree af
 | ^DD-23 | Use uv for environment, dependencies, locking, running tests, building and publishing. | Agreed |
 | ^DD-24 | Use project-specific ChronVer release tags as the version authority, with a global tag-derived counter in the format vYYYY.MM.DD.i, and derive the package version from them with setuptools-scm; no manually maintained code version or CI-derived version authority. | Agreed |
 | ^DD-25 | Publish to PyPI only from a valid release tag on main after all build and test gates succeed. | Agreed |
+| ^DD-26 | Select CI scopes by changed paths and their dependencies; retain one always-reported CI result and full release verification. | Agreed |
 
 ### 3.1 Architectural decision records
 
@@ -310,12 +311,14 @@ sphinx-filetree/
 ├── tests/
 │   ├── unit/
 │   └── integration/
-├── tools/chronver.py         # next release tag and release validation
+├── tools/
+│   ├── chronver.py            # next release tag and release validation
+│   └── ci_scope.py            # changed-path CI scope selection
 ├── docs/
 │   ├── conf.py               # build project docs with the extension itself
 │   └── ...                   # existing specifications and feasibility evidence
 └── .github/workflows/
-    ├── ci.yml                # validation on PRs and main
+    ├── ci.yml                # selective validation on PRs/main, full on release
     └── release.yml           # release-tag-only package publication
 ```
 
@@ -336,6 +339,52 @@ Release flow (DD-25):
 5. Protect release tags against rewriting. Retry a failed release for the same tag with the exact same version/artifacts when possible; never replace a published version with different content. Corrections require a new tag and counter. Record tag, commit and workflow run in release provenance.
 
 The global tag-derived counter and the tag format are approved. GitHub run number remains provenance, never a separate version authority. See [uv GitHub Actions release guide](https://docs.astral.sh/uv/guides/integration/github/#publishing-to-pypi).
+
+### 7.3 Selective continuous integration
+
+DD-26 separates three verification scopes to avoid unnecessary CI work without losing coverage:
+
+- **Documentation / specification:** Build the project documentation with the checked-out extension (dogfooding), treating warnings as errors, and upload the HTML artifact. A single locked Linux environment suffices.
+- **Implementation:** Run the existing ten-job Linux/Windows Python/Sphinx/MyST compatibility matrix and the locked Linux test job with mandatory actual PDF compilation. Retain the package metadata tests. Exclude only the dedicated traceability test from these repeated pytest runs.
+- **Traceability:** Run `tests/unit/test_traceability.py` once in the locked Linux environment. It checks item definitions and references in documentation, production code, tests and tools. Changes in any of these areas can break traceability even without changes to the other areas.
+
+The scopes overlap because the documentation is built with the implementation, the README is part of package metadata, and the traceability test consumes both specifications and implementation. The following path classification is evaluated against every changed path (union of selected scopes):
+
+| Changed path | Documentation | Implementation | Traceability |
+| --- | --- | --- | --- |
+| `docs/**` | Yes | No | Yes |
+| `src/**` | Yes | Yes | Yes |
+| `tests/**` | No | Yes | Yes |
+| `tools/**` | No | Yes | Yes |
+| `pyproject.toml`, `uv.lock` | Yes | Yes | Yes |
+| `README.md`, `LICENSE` | No | Yes | No |
+| `CONTRIBUTING.md` | No | No | No |
+| `.github/workflows/**` | Yes | Yes | Yes |
+| Other or unclassified paths | Yes | Yes | Yes |
+
+For example, a specification edit or a favicon update selects documentation and traceability but skips the eleven implementation jobs. A source change selects all three; a test-only change selects implementation and traceability. If both documentation and implementation change, all three scopes run. An empty diff or a change only to CONTRIBUTING.md selects none of the expensive jobs.
+
+```mermaid
+flowchart TD
+    E[Pull request / push to main] --> C[Detect changed paths]
+    F[Release call / manual full run] --> C
+    C --> D[Documentation build]
+    C --> I[Implementation matrix and locked PDF]
+    C --> T[Traceability checks]
+    C --> R[CI result]
+    D --> R
+    I --> R
+    T --> R
+```
+
+The `ci.yml` workflow is always triggered for pull requests and pushes to main; feature branch pushes themselves do not trigger duplicate runs. Do not use workflow-level `paths` or `paths-ignore` filters for this required workflow because skipped workflows can leave required checks pending. Instead:
+
+1. Check out the exact CI commit with full Git history. For a pull request compare the event's base SHA to the checked-out synthetic merge commit, and for a push compare the event's previous SHA to the checked-out commit. Evaluate the union of affected scopes, including both paths of a rename and deleted paths. Use `tools/ci_scope.py` as the executable classification policy. If the baseline is absent, invalid, not an ancestor, or cannot be compared, run all scopes. Unknown paths also select all scopes.
+2. Run the jobs for the selected scopes only. In particular, do not install the LaTeX toolchain for a documentation-only change.
+3. Always evaluate the final `CI result` job. It succeeds only when change detection succeeds and every selected job succeeds; every unselected job must be skipped. Failed, cancelled, unexpectedly skipped, or otherwise invalid results must not pass. Require this single named check in the main branch ruleset, rather than individual conditional jobs.
+4. A release must never rely on changed-path selection. `release.yml` calls `ci.yml` with `full_validation: true`, so the full test matrix, locked PDF test, documentation build and traceability checks run on the exact tagged commit before packaging/publishing. The manual `workflow_dispatch` event likewise runs all scopes for diagnostic or baseline validation.
+
+The classification must be updated together with any new dependencies between the scopes. Prefer conservative over-selection to missing checks; the complete release gate remains mandatory. See [GitHub Actions workflow triggers and path filters](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow).
 
 ## 8. Verification strategy
 
@@ -370,6 +419,7 @@ The implementation incorporates all decisions of section 3. The following table 
 | ^RSK-07 | Version interoperability: only Sphinx 9.1.1/MyST 5.2.1 demonstrated, lifecycle and node schema can differ. Other extensions may override directives or emit TOC nodes. | Establish supported version matrix and test authority, parser and lifecycle behavior; explicit incompatible-extension diagnostics (TST-12, TST-16, TST-17). |
 | ^RSK-08 | Metadata: numbering in spike was hard-coded; orphan/frontmatter semantics and incremental changes have not been implemented. | Parser-aware metadata prepass, validate scope and values, verify absent/changed metadata and virtual/orphan transitions against clean builds (TST-19). |
 | ^RSK-09 | Stale output: removed documents can leave previously generated HTML on disk although navigation is correct. | Document clean publication build policy; determine if safe cleanup is needed without removing unrelated files (TST-11). |
+| ^RSK-10 | Selective CI may omit a needed check when a new dependency or path is not accounted for. | Unknown paths and unavailable/non-ancestor baselines select all scopes, the path policy has regression tests, the result gate fails closed, and release validation always executes every scope (DD-26). |
 
 Implementation order and the full readiness assessment are in [Continuation](06-continuation.md).
 
