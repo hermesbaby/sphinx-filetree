@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80" role="img" aria-labelledby="title desc">
+  <!-- SPDX-FileCopyrightText: 2026 Alexander Mann-Wahrenberg -->
+  <!-- SPDX-License-Identifier: LicenseRef-HermesBaby-Brand-2026-12-26-2 -->
+  <metadata>
+    <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/">
+      <rdf:Description rdf:about="">
+        <dc:rights>Copyright © 2026 Alexander Mann-Wahrenberg; rights reserved except as granted by the HermesBaby Brand Asset License, version 2026-12-26-2.</dc:rights>
+        <dcterms:license rdf:resource="https://github.com/hermesbaby/.github/blob/main/branding/LICENSE.md"/>
+        <dc:subject>Designated exclusively as the visual identity of the sphinx-filetree project.</dc:subject>
+        <dc:identifier>LicenseRef-HermesBaby-Brand-2026-12-26-2</dc:identifier>
+      </rdf:Description>
+    </rdf:RDF>
+  </metadata>
+  <title id="title">sphinx-filetree monochrome</title>
+  <desc id="desc">Two folders and two portrait documents in a three-level file hierarchy.</desc>
+  <path d="M15 23V62H24M15 35H29M49 44V62H58" fill="none" stroke="#000000" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <g stroke="#000000" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 8Q7 6 10 6H21L27 12H39Q42 12 42 15V22Q42 25 39 25H10Q7 25 7 22Z" fill="#000000"/>
+    <path d="M29 30Q29 28 32 28H40L45 33H60Q63 33 63 36V43Q63 46 60 46H32Q29 46 29 43Z" fill="#000000"/>
+    <path d="M24 50H35L42 57V72Q42 74 40 74H26Q24 74 24 72Z" fill="none"/>
+    <path d="M58 50H67L74 57V72Q74 74 72 74H60Q58 74 58 72Z" fill="none"/>
+    <path d="M35 50V57H42M67 50V57H74" fill="none"/>
+  </g>
+</svg>
