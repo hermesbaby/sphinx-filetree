@@ -39,6 +39,8 @@ jobs:
   test:
     needs: validate
     uses: ./.github/workflows/ci.yml
+    with:
+      full_validation: true
 
   build:
     needs: [validate, test]
