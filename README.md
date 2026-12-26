@@ -36,4 +36,4 @@ Status: implemented, not yet released.
 
 ## License
 
-[MIT](LICENSE)
+The software and documentation are licensed under [MIT](LICENSE). The project visual identity assets in [`docs/_static/`](docs/_static/brand-assets.md) are excluded from the MIT grant and governed separately by the [HermesBaby Brand Asset License](docs/_static/brand-license.md), version `2026-12-26-1`.
