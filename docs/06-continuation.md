@@ -30,6 +30,7 @@
   | Environment name | `pypi` |
 
 - [ ] **GitHub environment:** Create the environment `pypi`, preferably with a required reviewer. Its name must match the publisher on PyPI.
+- [ ] **GitHub branch protection:** Add a branch ruleset for `main` that requires a pull request and passing CI checks, and blocks force pushes and deletion. Require no approvals while there is only one maintainer, because GitHub does not accept the approval of the author. Allow only merge commits as the merge method.
 - [ ] **GitHub tag protection:** Add a tag ruleset for `v*` that prevents updates and deletions.
 - [ ] **First release:** Create and push the first tag as described in the [contributor's guide](07-contributor-guide.md#7-release).
 - [ ] **Check the result:** Install the package from PyPI in a new environment and build a small project. The upload is the only step of the release workflow that has not been rehearsed.
@@ -37,6 +38,7 @@
 ## After the first release
 
 - [ ] Replace the statements "not yet released" in `README.md`, `docs/index.md`, the [user guide](01-user-guide.md) and the [requirements](02-software-requirements.md), and give `pip install sphinx-filetree` as the installation command.
+- [ ] Delete the merged `feature/*` branches from the time before the pull-request workflow.
 - [ ] Remove the completed items from this page.
 - [ ] Decide on the integration into Hermesbaby.
 

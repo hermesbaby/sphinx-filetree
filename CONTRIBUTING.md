@@ -1,6 +1,6 @@
 # Contributing to sphinx-filetree
 
-See the [contributor's guide](docs/07-contributor-guide.md) for the setup, tests, conventions and the release procedure.
+See the [contributor's guide](docs/07-contributor-guide.md) for the setup, tests, conventions and the release procedure. All changes reach `main` through pull requests.
 
 In short:
 

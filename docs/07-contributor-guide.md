@@ -1,6 +1,6 @@
 # Contributor's guide
 
-**DR;TL:** Install uv, run `uv sync` and `uv run pytest`, work on a feature branch, and keep code, tests and specification consistent.
+**DR;TL:** Install uv, run `uv sync` and `uv run pytest`, work on a feature branch, open a pull request, and keep code, tests and specification consistent.
 
 Audience: Developers and maintainers of the extension. For the use of the extension see the [user guide](01-user-guide.md).
 
@@ -69,13 +69,26 @@ CI treats warnings as errors. The rules of the [user guide](01-user-guide.md) ap
 
 ## 5. Make a change
 
-1. Create a branch `feature/<topic>` from `main`.
+Every change reaches `main` through a pull request, including changes by maintainers. Nobody pushes to `main` directly.
+
+1. Create a branch `feature/<topic>` from the current `main`. Without write access, create it in a fork.
 2. If the behavior changes, update the specification first: [requirements](02-software-requirements.md), [design](03-software-design.md) and [test specification](04-software-test-specification.md). Update the user guide if authors notice the change.
 3. Write a test that fails without the change.
 4. Implement the change.
 5. Run the complete tests and build the documentation.
-6. Commit in small, self-contained steps and push the branch. CI runs on `feature/**` branches, on pull requests and on `main`.
-7. Maintainers merge with a merge commit (`git merge --no-ff`), so that the steps of a branch stay recognizable. Contributors without write access propose the change as a pull request from a fork.
+6. Commit in small, self-contained steps and push the branch.
+7. Open a pull request against `main`. Describe what changes and why, and name the affected items. Use a draft for work in progress.
+8. CI tests every pull request. Correct failures and review comments with further commits on the same branch.
+9. A maintainer merges the pull request when CI has passed and all comments are resolved. Use "Create a merge commit", so that the steps of the branch stay recognizable, and delete the branch afterwards.
+
+With the GitHub CLI, the steps on GitHub are:
+
+```sh
+git push -u origin feature/<topic>
+gh pr create --base main
+gh pr checks --watch
+gh pr merge --merge --delete-branch
+```
 
 ### 5.1 Item identifiers
 
