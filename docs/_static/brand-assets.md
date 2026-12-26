@@ -1,6 +1,6 @@
 # sphinx-filetree visual identity
 
-The copyright holder designates these sphinx-filetree visual identity assets as governed by the [HermesBaby Brand Asset License](brand-license.md), version `2026-12-26-1` (`LicenseRef-HermesBaby-Brand-2026-12-26-1`). The software's MIT license does not apply to these assets.
+The artwork is designated exclusively as the visual identity of the sphinx-filetree project. The copyright holder designates these visual identity assets as governed by the [HermesBaby Brand Asset License](brand-license.md), version `2026-12-26-2` (`LicenseRef-HermesBaby-Brand-2026-12-26-2`). The software's MIT license does not apply to these assets.
 
 | Asset | Purpose |
 | --- | --- |

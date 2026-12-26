@@ -1,12 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80" role="img" aria-labelledby="title desc">
   <!-- SPDX-FileCopyrightText: 2026 Alexander Mann-Wahrenberg -->
-  <!-- SPDX-License-Identifier: LicenseRef-HermesBaby-Brand-2026-12-26-1 -->
+  <!-- SPDX-License-Identifier: LicenseRef-HermesBaby-Brand-2026-12-26-2 -->
   <metadata>
     <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/">
       <rdf:Description rdf:about="">
-        <dc:rights>Copyright © 2026 Alexander Mann-Wahrenberg; rights reserved except as granted by the HermesBaby Brand Asset License, version 2026-12-26-1.</dc:rights>
+        <dc:rights>Copyright © 2026 Alexander Mann-Wahrenberg; rights reserved except as granted by the HermesBaby Brand Asset License, version 2026-12-26-2.</dc:rights>
         <dcterms:license rdf:resource="https://github.com/hermesbaby/.github/blob/main/branding/LICENSE.md"/>
-        <dc:identifier>LicenseRef-HermesBaby-Brand-2026-12-26-1</dc:identifier>
+        <dc:subject>Designated exclusively as the visual identity of the sphinx-filetree project.</dc:subject>
+        <dc:identifier>LicenseRef-HermesBaby-Brand-2026-12-26-2</dc:identifier>
       </rdf:Description>
     </rdf:RDF>
   </metadata>
