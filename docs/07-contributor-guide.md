@@ -29,6 +29,7 @@ Clone the complete history, because the package version is derived from Git tags
 | `tests/unit/` | Fast tests of single modules, versioning, packaging and traceability. |
 | `tests/integration/` | Real Sphinx builds of small generated projects. |
 | `tools/chronver.py` | Next release tag and release validation. |
+| `tools/ci_scope.py` | CI scope classification and Git change detection. |
 | `docs/` | Specification and guides, built with the extension itself. |
 
 The [software design](03-software-design.md) explains the reasons behind this structure.
@@ -75,10 +76,10 @@ Every change reaches `main` through a pull request, including changes by maintai
 2. If the behavior changes, update the specification first: [requirements](02-software-requirements.md), [design](03-software-design.md) and [test specification](04-software-test-specification.md). Update the user guide if authors notice the change.
 3. Write a test that fails without the change.
 4. Implement the change.
-5. Run the complete tests and build the documentation.
+5. Run the affected checks locally: build documentation for specification changes, run the tests for implementation changes, and run traceability checks for either. Run all checks if unsure.
 6. Commit in small, self-contained steps and push the branch.
 7. Open a pull request against `main`. Describe what changes and why, and name the affected items. Use a draft for work in progress.
-8. CI tests every pull request. Correct failures and review comments with further commits on the same branch.
+8. CI evaluates every pull request and runs the affected scopes. Correct failures and review comments with further commits on the same branch. The overall `CI result` must pass.
 9. A maintainer merges the pull request when CI has passed and all comments are resolved. Use "Create a merge commit", so that the steps of the branch stay recognizable, and delete the branch afterwards.
 
 With the GitHub CLI, the steps on GitHub are:
@@ -112,6 +113,26 @@ Use the form `<type>: <summary in the imperative>`, with the types `feat`, `fix`
 - Increment `ENV_VERSION` in `src/sphinx_filetree/__init__.py` when the state stored in the Sphinx environment changes.
 - Keep code that depends on Sphinx internals in `discovery.py`, `project.py` and `integration.py`.
 
+### 5.4 Selective CI
+
+The [software design](03-software-design.md#73-selective-continuous-integration) defines the path-to-scope mapping and its dependencies. The practical rules are:
+
+- Specification, guide or documentation asset changes build the docs and check traceability without running the implementation matrix.
+- Source changes also build the documentation because it exercises the extension itself.
+- Changes confined to tests or tools run implementation and traceability checks. Shared dependencies and CI workflow changes run all scopes.
+- A docs and implementation change in one PR selects the union of affected scopes. Unknown paths are treated conservatively.
+- The change-detection and `CI result` jobs always run. A skipped conditional job is expected only if its scope was not selected.
+
+To run the checks locally:
+
+```sh
+uv run sphinx-build -W --keep-going docs docs/_build/html
+uv run pytest --ignore=tests/unit/test_traceability.py
+uv run pytest tests/unit/test_traceability.py
+```
+
+A maintainer can run full CI manually from the Actions tab (CI → Run workflow). Release tags always run full CI. When changing the path policy, update the design table and regression tests in `tests/unit/test_ci_scope.py`; keep the single required `CI result` check in the main branch ruleset.
+
 ## 6. Update dependencies
 
 `uv lock --upgrade` updates `uv.lock`; commit the file. To support a new Sphinx version, add it to the matrix in `.github/workflows/ci.yml` and in the [test specification](04-software-test-specification.md#verification-approach). A new major version also needs a higher upper bound in `pyproject.toml`.
@@ -128,7 +149,7 @@ git tag "$TAG"
 git push origin "$TAG"
 ```
 
-The tag has the format `vYYYY.MM.DD.i`, with the UTC date and a counter that never restarts. The release workflow validates the tag, repeats all tests, builds and test-installs the distributions, and publishes them to PyPI.
+The tag has the format `vYYYY.MM.DD.i`, with the UTC date and a counter that never restarts. The release workflow validates the tag, runs all three CI scopes irrespective of the changed paths, builds and test-installs the distributions, and publishes them to PyPI.
 
 - Never move, delete or reuse a release tag. A correction needs a new tag.
 - If publishing fails for a temporary reason, rerun only the failed jobs. They use the same tested artifacts.
